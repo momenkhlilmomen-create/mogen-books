@@ -7,76 +7,170 @@
   <meta name="theme-color" content="#080d18">
   <title>MOGEN Books | عالم الكتب الإلكترونية</title>
   <meta name="description" content="اكتشف الكتب الإلكترونية وانشر كتابك مع MOGEN Books.">
+
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --bg:#080d18;--panel:#111a2b;--blue:#3478f6;
-      --light:#eaf0ff;--muted:#9aa8c0;--border:#25324a;
+      --bg:#080d18;
+      --panel:#111a2b;
+      --blue:#3478f6;
+      --light:#eaf0ff;
+      --muted:#9aa8c0;
+      --border:#25324a;
     }
     body{
       font-family:Arial,Tahoma,sans-serif;
-      background:var(--bg);color:var(--light);
+      background:var(--bg);
+      color:var(--light);
       line-height:1.8;
     }
     a{text-decoration:none;color:inherit}
     button,input{font:inherit}
+    button{cursor:pointer}
     .container{width:min(1120px,92%);margin:auto}
+
     header{
       border-bottom:1px solid var(--border);
-      background:#080d18ee;position:sticky;top:0;z-index:10;
-      backdrop-filter:blur(12px)
+      background:#080d18ee;
+      position:sticky;
+      top:0;
+      z-index:10;
+      backdrop-filter:blur(12px);
     }
-    .nav{height:76px;display:flex;align-items:center;
-      justify-content:space-between;gap:20px}
+    .nav{
+      min-height:76px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+    }
     .logo{font-size:24px;font-weight:900;letter-spacing:1px}
     .logo span{color:#5590ff}
     .links{display:flex;gap:24px;color:var(--muted);font-size:14px}
     .links a:hover{color:white}
+
     .btn{
-      display:inline-block;border:0;border-radius:10px;
-      background:var(--blue);color:white;padding:11px 19px;
-      font-weight:bold;cursor:pointer
+      display:inline-block;
+      border:0;
+      border-radius:10px;
+      background:var(--blue);
+      color:white;
+      padding:11px 19px;
+      font-weight:bold;
+      cursor:pointer;
     }
     .btn:hover{background:#2264dd}
-    .hero{padding:85px 0 65px;text-align:center;
-      background:radial-gradient(ellipse at top,#16366a55,transparent 65%)}
-    .tag{display:inline-block;border:1px solid #31528a;
-      color:#8eb7ff;padding:5px 14px;border-radius:30px;font-size:13px}
-    h1{font-size:clamp(36px,7vw,65px);line-height:1.3;margin:22px 0}
-    h1 span{color:#5590ff}
-    .hero p{color:var(--muted);max-width:650px;margin:0 auto 28px}
-    .search{
-      max-width:580px;margin:30px auto 0;display:flex;
-      background:var(--panel);border:1px solid var(--border);
-      border-radius:13px;padding:6px;gap:7px
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .secondary-btn{
+      background:#263650;
+      margin-right:6px;
     }
-    .search input{flex:1;min-width:0;background:transparent;
-      color:white;border:0;outline:0;padding:12px}
+    .secondary-btn:hover{background:#344968}
+
+    .hero{
+      padding:85px 0 65px;
+      text-align:center;
+      background:radial-gradient(ellipse at top,#16366a55,transparent 65%);
+    }
+    .tag{
+      display:inline-block;
+      border:1px solid #31528a;
+      color:#8eb7ff;
+      padding:5px 14px;
+      border-radius:30px;
+      font-size:13px;
+    }
+    h1{
+      font-size:clamp(36px,7vw,65px);
+      line-height:1.3;
+      margin:22px 0;
+    }
+    h1 span{color:#5590ff}
+    .hero p{
+      color:var(--muted);
+      max-width:650px;
+      margin:0 auto 28px;
+    }
+
+    .search{
+      max-width:580px;
+      margin:30px auto 0;
+      display:flex;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:13px;
+      padding:6px;
+      gap:7px;
+    }
+    .search input{
+      flex:1;
+      min-width:0;
+      background:transparent;
+      color:white;
+      border:0;
+      outline:0;
+      padding:12px;
+    }
+
     .section{padding:48px 0}
-    .section-head{display:flex;align-items:center;
-      justify-content:space-between;gap:15px;margin-bottom:24px}
+    .section-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:15px;
+      margin-bottom:24px;
+    }
     .section-head h2{font-size:25px}
     .muted{color:var(--muted);font-size:14px}
-    .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-    .category{
-      background:var(--panel);border:1px solid var(--border);
-      padding:20px;border-radius:13px;text-align:center;
-      cursor:pointer;transition:.2s
+
+    .categories{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:14px;
     }
-    .category:hover{border-color:var(--blue);transform:translateY(-3px)}
+    .category{
+      background:var(--panel);
+      border:1px solid var(--border);
+      padding:20px;
+      border-radius:13px;
+      text-align:center;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .category:hover{
+      border-color:var(--blue);
+      transform:translateY(-3px);
+    }
     .category .emoji{font-size:28px}
     .category p{font-weight:bold;margin-top:7px}
-    .books{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-    .book{
-      background:var(--panel);border:1px solid var(--border);
-      border-radius:14px;overflow:hidden;transition:.2s
+
+    .books{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:18px;
     }
-    .book:hover{transform:translateY(-4px);border-color:#426db7}
+    .book{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:14px;
+      overflow:hidden;
+      transition:.2s;
+    }
+    .book:hover{
+      transform:translateY(-4px);
+      border-color:#426db7;
+    }
     .cover{
-      height:190px;display:flex;align-items:center;
-      justify-content:center;text-align:center;padding:20px;
+      height:190px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:20px;
       background:linear-gradient(145deg,#172e55,#101827);
-      font-size:25px;font-weight:bold;color:white
+      font-size:25px;
+      font-weight:bold;
+      color:white;
     }
     .cover.blue{background:linear-gradient(145deg,#164b94,#101827)}
     .cover.purple{background:linear-gradient(145deg,#503b86,#101827)}
@@ -84,22 +178,84 @@
     .book-info{padding:15px}
     .book-info h3{font-size:16px;margin-bottom:5px}
     .book-info p{color:var(--muted);font-size:13px}
-    .book-bottom{display:flex;align-items:center;
-      justify-content:space-between;margin-top:15px}
+    .book-bottom{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:15px;
+    }
     .price{color:#78aaff;font-weight:bold}
     .small-btn{font-size:12px;padding:7px 11px}
-    .empty{display:none;text-align:center;color:var(--muted);padding:35px}
+    .empty{
+      display:none;
+      text-align:center;
+      color:var(--muted);
+      padding:35px;
+    }
+
     .author-box{
       background:linear-gradient(120deg,#142c51,#101827);
-      border:1px solid #294574;border-radius:18px;
-      padding:35px;display:flex;align-items:center;
-      justify-content:space-between;gap:25px
+      border:1px solid #294574;
+      border-radius:18px;
+      padding:35px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:25px;
     }
     .author-box h2{font-size:27px;margin-bottom:8px}
     .author-box p{color:var(--muted);max-width:580px}
-    footer{border-top:1px solid var(--border);
-      padding:30px 0;color:var(--muted);font-size:13px}
-    .footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+
+    .account-box{
+      display:block;
+      max-width:520px;
+      margin:auto;
+    }
+    .account-box label{
+      display:block;
+      margin-top:12px;
+    }
+    .account-input{
+      display:block;
+      width:100%;
+      padding:12px;
+      margin:7px 0 15px;
+      border-radius:9px;
+      border:1px solid var(--border);
+      background:var(--bg);
+      color:white;
+      outline:none;
+    }
+    .account-input:focus{border-color:var(--blue)}
+    .account-message{
+      margin-top:15px;
+      color:#78aaff;
+      font-size:14px;
+      overflow-wrap:anywhere;
+    }
+    .account-status{
+      margin-top:18px;
+      padding:15px;
+      border:1px solid var(--border);
+      background:#080d18;
+      border-radius:10px;
+      display:none;
+    }
+    .account-status p{margin:4px 0}
+
+    footer{
+      border-top:1px solid var(--border);
+      padding:30px 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .footer-inner{
+      display:flex;
+      justify-content:space-between;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+
     @media(max-width:750px){
       .links{display:none}
       .categories{grid-template-columns:repeat(2,1fr)}
@@ -113,36 +269,44 @@
     }
   </style>
 </head>
+
 <body>
 
 <header>
   <div class="container nav">
-    <a href="#" class="logo">MOGEN <span>Books</span></a>
+    <a href="#home" class="logo">MOGEN <span>Books</span></a>
+
     <nav class="links">
       <a href="#home">الرئيسية</a>
       <a href="#categories">التصنيفات</a>
       <a href="#books">الكتب</a>
       <a href="#authors">للمؤلفين</a>
+      <a href="#account">حسابي</a>
     </nav>
+
     <a class="btn" href="#authors">انشر كتابك</a>
   </div>
 </header>
 
 <main>
+
   <section class="hero" id="home">
     <div class="container">
       <span class="tag">عالم من المعرفة بين يديك</span>
+
       <h1>اكتشف عالماً من <span>الكتب</span></h1>
+
       <p>
         اقرأ أفكاراً جديدة، اكتشف مؤلفين مميزين،
         وابدأ رحلتك المعرفية مع MOGEN Books.
       </p>
+
       <a class="btn" href="#books">اكتشف الكتب</a>
 
       <div class="search">
         <input id="searchInput" type="search"
           placeholder="ابحث عن كتاب أو مؤلف...">
-        <button class="btn" onclick="searchBooks()">بحث</button>
+        <button class="btn" id="searchBtn">بحث</button>
       </div>
     </div>
   </section>
@@ -152,18 +316,26 @@
       <h2>تصفح التصنيفات</h2>
       <span class="muted">اكتشف ما يناسب اهتماماتك</span>
     </div>
+
     <div class="categories">
-      <div class="category" onclick="filterBooks('تطوير الذات')">
-        <div class="emoji">🧠</div><p>تطوير الذات</p>
+      <div class="category" data-filter="تطوير الذات">
+        <div class="emoji">🧠</div>
+        <p>تطوير الذات</p>
       </div>
-      <div class="category" onclick="filterBooks('الأعمال')">
-        <div class="emoji">💼</div><p>الأعمال والمال</p>
+
+      <div class="category" data-filter="الأعمال">
+        <div class="emoji">💼</div>
+        <p>الأعمال والمال</p>
       </div>
-      <div class="category" onclick="filterBooks('التقنية')">
-        <div class="emoji">💻</div><p>التقنية</p>
+
+      <div class="category" data-filter="التقنية">
+        <div class="emoji">💻</div>
+        <p>التقنية</p>
       </div>
-      <div class="category" onclick="filterBooks('التعليم')">
-        <div class="emoji">🎓</div><p>التعليم</p>
+
+      <div class="category" data-filter="التعليم">
+        <div class="emoji">🎓</div>
+        <p>التعليم</p>
       </div>
     </div>
   </section>
@@ -174,10 +346,12 @@
         <h2>اكتشف الكتب</h2>
         <p class="muted">مجموعة تجريبية لعرض شكل المتجر</p>
       </div>
-      <button class="btn small-btn" onclick="showAll()">عرض الكل</button>
+
+      <button class="btn small-btn" id="showAllBtn">عرض الكل</button>
     </div>
 
     <div class="books" id="bookList">
+
       <article class="book" data-category="تطوير الذات">
         <div class="cover">رحلة تطوير الذات</div>
         <div class="book-info">
@@ -185,7 +359,7 @@
           <p>مؤلف تجريبي</p>
           <div class="book-bottom">
             <span class="price">5.00 $</span>
-            <button class="btn small-btn" onclick="bookMessage()">التفاصيل</button>
+            <button class="btn small-btn book-details">التفاصيل</button>
           </div>
         </div>
       </article>
@@ -197,7 +371,7 @@
           <p>مؤلف تجريبي</p>
           <div class="book-bottom">
             <span class="price">8.00 $</span>
-            <button class="btn small-btn" onclick="bookMessage()">التفاصيل</button>
+            <button class="btn small-btn book-details">التفاصيل</button>
           </div>
         </div>
       </article>
@@ -209,7 +383,7 @@
           <p>مؤلف تجريبي</p>
           <div class="book-bottom">
             <span class="price">7.00 $</span>
-            <button class="btn small-btn" onclick="bookMessage()">التفاصيل</button>
+            <button class="btn small-btn book-details">التفاصيل</button>
           </div>
         </div>
       </article>
@@ -221,12 +395,16 @@
           <p>مؤلف تجريبي</p>
           <div class="book-bottom">
             <span class="price">4.00 $</span>
-            <button class="btn small-btn" onclick="bookMessage()">التفاصيل</button>
+            <button class="btn small-btn book-details">التفاصيل</button>
           </div>
         </div>
       </article>
+
     </div>
-    <div class="empty" id="emptyMessage">لم نعثر على كتب مطابقة.</div>
+
+    <div class="empty" id="emptyMessage">
+      لم نعثر على كتب مطابقة.
+    </div>
   </section>
 
   <section class="section container" id="authors">
@@ -235,41 +413,66 @@
         <h2>هل أنت مؤلف؟</h2>
         <p>
           شارك أفكارك مع القراء حول العالم.
-          ستكون MOGEN Books مساحة لنشر كتبك والوصول إلى جمهور جديد.
+          ستكون MOGEN Books مساحة لنشر كتبك
+          والوصول إلى جمهور جديد.
         </p>
       </div>
-      <button class="btn" onclick="authorMessage()">انضم كمؤلف</button>
+
+      <button class="btn" id="authorBtn">انضم كمؤلف</button>
     </div>
   </section>
+
   <section class="section container" id="account">
-  <div class="author-box" style="display:block;max-width:520px;margin:auto">
-    <h2 style="margin-bottom:15px">حسابك في MOGEN Books</h2>
+    <div class="author-box account-box">
 
-    <p class="muted" style="margin-bottom:20px">
-      أنشئ حساباً جديداً أو سجّل الدخول لمتابعة رحلتك معنا.
-    </p>
+      <h2 style="margin-bottom:15px">حسابك في MOGEN Books</h2>
 
-    <label for="accountName">الاسم</label>
-    <input id="accountName" type="text" placeholder="اسمك"
-      autocomplete="name"
-      style="display:block;width:100%;padding:12px;margin:7px 0 15px;border-radius:9px;border:1px solid #25324a;background:#080d18;color:white">
+      <p class="muted" style="margin-bottom:20px">
+        أنشئ حساباً جديداً أو سجّل الدخول لمتابعة رحلتك معنا.
+      </p>
 
-    <label for="accountEmail">البريد الإلكتروني</label>
-    <input id="accountEmail" type="email" placeholder="example@email.com"
-      autocomplete="email"
-      style="display:block;width:100%;padding:12px;margin:7px 0 15px;border-radius:9px;border:1px solid #25324a;background:#080d18;color:white">
+      <div id="accountForm">
 
-    <label for="accountPassword">كلمة المرور</label>
-    <input id="accountPassword" type="password" placeholder="كلمة المرور"
-      autocomplete="new-password"
-      style="display:block;width:100%;padding:12px;margin:7px 0 18px;border-radius:9px;border:1px solid #25324a;background:#080d18;color:white">
+        <label for="accountName">الاسم</label>
+        <input class="account-input" id="accountName"
+          type="text" placeholder="اسمك" autocomplete="name">
 
-    <button class="btn" type="button" id="registerBtn">إنشاء حساب</button>
-    <button class="btn" type="button" id="loginBtn">تسجيل الدخول</button>
+        <label for="accountEmail">البريد الإلكتروني</label>
+        <input class="account-input" id="accountEmail"
+          type="email" placeholder="example@email.com"
+          autocomplete="email">
 
-    <p id="accountMessage" style="margin-top:15px;color:#78aaff"></p>
-  </div>
+        <label for="accountPassword">كلمة المرور</label>
+        <input class="account-input" id="accountPassword"
+          type="password" placeholder="كلمة المرور"
+          autocomplete="current-password">
+
+        <button class="btn" type="button" id="registerBtn">
+          إنشاء حساب
+        </button>
+
+        <button class="btn secondary-btn" type="button" id="loginBtn">
+          تسجيل الدخول
+        </button>
+
+      </div>
+
+      <div class="account-status" id="accountStatus">
+        <p><strong>حالة الحساب:</strong> <span id="userName"></span></p>
+        <p><strong>البريد:</strong> <span id="userEmail"></span></p>
+        <p><strong>نوع الحساب:</strong> قارئ</p>
+        <p class="muted">أنت مسجل الدخول في MOGEN Books.</p>
+
+        <button class="btn secondary-btn" id="logoutBtn" type="button">
+          تسجيل الخروج
+        </button>
+      </div>
+
+      <p class="account-message" id="accountMessage"></p>
+
+    </div>
   </section>
+
 </main>
 
 <footer>
@@ -280,50 +483,75 @@
 </footer>
 
 <script>
-  function searchBooks(){
-    const value=document.getElementById('searchInput').value.trim().toLowerCase();
-    const books=document.querySelectorAll('.book');
-    let count=0;
-    books.forEach(book=>{
-      const match=book.innerText.toLowerCase().includes(value);
-      book.style.display=match?'':'none';
-      if(match)count++;
+  const searchInput = document.getElementById("searchInput");
+  const bookCards = document.querySelectorAll(".book");
+  const emptyMessage = document.getElementById("emptyMessage");
+
+  function searchBooks() {
+    const value = searchInput.value.trim().toLowerCase();
+    let count = 0;
+
+    bookCards.forEach(book => {
+      const match = book.innerText.toLowerCase().includes(value);
+      book.style.display = match ? "" : "none";
+      if (match) count++;
     });
-    document.getElementById('emptyMessage').style.display=count?'none':'block';
+
+    emptyMessage.style.display = count ? "none" : "block";
   }
 
-  function filterBooks(category){
-    const books=document.querySelectorAll('.book');
-    let count=0;
-    books.forEach(book=>{
-      const match=book.dataset.category===category;
-      book.style.display=match?'':'none';
-      if(match)count++;
+  function filterBooks(category) {
+    let count = 0;
+
+    bookCards.forEach(book => {
+      const match = book.dataset.category === category;
+      book.style.display = match ? "" : "none";
+      if (match) count++;
     });
-    document.getElementById('emptyMessage').style.display=count?'none':'block';
-    document.getElementById('books').scrollIntoView({behavior:'smooth'});
+
+    emptyMessage.style.display = count ? "none" : "block";
+
+    document.getElementById("books")
+      .scrollIntoView({ behavior: "smooth" });
   }
 
-  function showAll(){
-    document.querySelectorAll('.book').forEach(book=>book.style.display='');
-    document.getElementById('emptyMessage').style.display='none';
-    document.getElementById('searchInput').value='';
+  function showAll() {
+    bookCards.forEach(book => book.style.display = "");
+    emptyMessage.style.display = "none";
+    searchInput.value = "";
   }
 
-  function bookMessage(){
-    alert('هذه نسخة تجريبية. نظام تفاصيل الكتب والشراء سيضاف في المراحل القادمة.');
-  }
+  searchInput.addEventListener("input", searchBooks);
 
-  function authorMessage(){
-    alert('قريباً: نظام تسجيل المؤلفين ونشر الكتب.');
-  }
+  document.getElementById("searchBtn")
+    .addEventListener("click", searchBooks);
 
-  document.getElementById('searchInput').addEventListener('input',searchBooks);
-</script>t>
-  
+  document.getElementById("showAllBtn")
+    .addEventListener("click", showAll);
+
+  document.querySelectorAll(".category").forEach(category => {
+    category.addEventListener("click", () => {
+      filterBooks(category.dataset.filter);
+    });
+  });
+
+  document.querySelectorAll(".book-details").forEach(button => {
+    button.addEventListener("click", () => {
+      alert("هذه نسخة تجريبية. نظام تفاصيل الكتب والشراء سيضاف لاحقاً.");
+    });
+  });
+
+  document.getElementById("authorBtn").addEventListener("click", () => {
+    document.getElementById("account")
+      .scrollIntoView({ behavior: "smooth" });
+  });
+</script>
+
 <script type="module">
-  import { initializeApp }
-  from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+  import {
+    initializeApp
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
   import {
     getAuth,
@@ -334,8 +562,15 @@
     updateProfile
   } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-  import { getFirestore }
-  from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+  // إعدادات مشروع MOGEN Books
 
   const firebaseConfig = {
     apiKey: "AIzaSyDyx3HsOPRKHT0ZgyMim85NR8HfK8Y4NJY",
@@ -353,13 +588,22 @@
   window.mogenAuth = auth;
   window.mogenDB = db;
 
+  // عناصر الحساب
+
   const nameInput = document.getElementById("accountName");
   const emailInput = document.getElementById("accountEmail");
   const passwordInput = document.getElementById("accountPassword");
-  const message = document.getElementById("accountMessage");
 
+  const message = document.getElementById("accountMessage");
   const registerBtn = document.getElementById("registerBtn");
   const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  const accountForm = document.getElementById("accountForm");
+  const accountStatus = document.getElementById("accountStatus");
+
+  const userName = document.getElementById("userName");
+  const userEmail = document.getElementById("userEmail");
 
   function showMessage(text, color = "#78aaff") {
     message.textContent = text;
@@ -368,18 +612,60 @@
 
   function friendlyError(error) {
     const errors = {
-      "auth/email-already-in-use": "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
-      "auth/invalid-email": "البريد الإلكتروني غير صحيح.",
-      "auth/weak-password": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
-      "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
-      "auth/network-request-failed": "تحقق من اتصال الإنترنت وحاول مجدداً.",
-      "auth/too-many-requests": "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً."
+      "auth/email-already-in-use":
+        "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
+
+      "auth/invalid-email":
+        "البريد الإلكتروني غير صحيح.",
+
+      "auth/weak-password":
+        "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+
+      "auth/invalid-credential":
+        "البريد أو كلمة المرور غير صحيحة.",
+
+      "auth/network-request-failed":
+        "تحقق من اتصال الإنترنت وحاول مجدداً.",
+
+      "auth/too-many-requests":
+        "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.",
+
+      "permission-denied":
+        "تم رفض الوصول إلى قاعدة البيانات. تحقق من قواعد Firestore."
     };
 
-    return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
+    return errors[error.code] ||
+      "حدث خطأ. حاول مرة أخرى.";
   }
 
+  // إنشاء ملف المستخدم في Firestore
+
+  async function ensureUserProfile(user) {
+
+    const userRef = doc(db, "users", user.uid);
+
+    const userSnapshot = await getDoc(userRef);
+
+    // إذا كان الملف موجوداً فلا ننشئ ملفاً آخر
+
+    if (userSnapshot.exists()) {
+      return;
+    }
+
+    // الحسابات الجديدة تبدأ بدور قارئ
+
+    await setDoc(userRef, {
+      name: user.displayName || "",
+      email: user.email || "",
+      role: "reader",
+      createdAt: serverTimestamp()
+    });
+  }
+
+  // إنشاء حساب جديد
+
   registerBtn.addEventListener("click", async () => {
+
     const name = nameInput.value.trim();
     const email = emailInput.value.trim();
     const password = passwordInput.value;
@@ -390,7 +676,10 @@
     }
 
     if (password.length < 6) {
-      showMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.", "#ff8585");
+      showMessage(
+        "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+        "#ff8585"
+      );
       return;
     }
 
@@ -398,29 +687,56 @@
     showMessage("جارٍ إنشاء الحساب...");
 
     try {
+
       const result = await createUserWithEmailAndPassword(
-        auth, email, password
+        auth,
+        email,
+        password
       );
 
       await updateProfile(result.user, {
         displayName: name
       });
 
-      showMessage("تم إنشاء حسابك بنجاح! أهلاً بك في MOGEN Books.");
+      await ensureUserProfile(result.user);
+
+      showMessage(
+        "تم إنشاء حسابك وحفظ بياناتك بنجاح في MOGEN Books."
+      );
+
       passwordInput.value = "";
+
     } catch (error) {
-      showMessage(friendlyError(error), "#ff8585");
+
+      console.error("Registration error:", error);
+
+      if (auth.currentUser) {
+        showMessage(
+          "تم إنشاء الحساب، لكن تعذر حفظ ملف البيانات. " +
+          friendlyError(error),
+          "#ff8585"
+        );
+      } else {
+        showMessage(friendlyError(error), "#ff8585");
+      }
+
     } finally {
       registerBtn.disabled = false;
     }
   });
 
+  // تسجيل الدخول
+
   loginBtn.addEventListener("click", async () => {
+
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
     if (!email || !password) {
-      showMessage("أدخل البريد الإلكتروني وكلمة المرور.", "#ff8585");
+      showMessage(
+        "أدخل البريد الإلكتروني وكلمة المرور.",
+        "#ff8585"
+      );
       return;
     }
 
@@ -428,33 +744,86 @@
     showMessage("جارٍ تسجيل الدخول...");
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+
+      const result = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await ensureUserProfile(result.user);
+
       showMessage("تم تسجيل الدخول بنجاح!");
+
       passwordInput.value = "";
+
     } catch (error) {
+
+      console.error("Login error:", error);
       showMessage(friendlyError(error), "#ff8585");
+
     } finally {
       loginBtn.disabled = false;
     }
   });
 
-  onAuthStateChanged(auth, user => {
-    if (user) {
-      showMessage(
-        "مرحباً " + (user.displayName || user.email) +
-        "، أنت مسجل الدخول."
-      );
+  // تسجيل الخروج
+
+  logoutBtn.addEventListener("click", async () => {
+
+    logoutBtn.disabled = true;
+
+    try {
+
+      await signOut(auth);
+
+      showMessage("تم تسجيل الخروج بنجاح.");
+
+    } catch (error) {
+
+      console.error("Logout error:", error);
+      showMessage(friendlyError(error), "#ff8585");
+
+    } finally {
+      logoutBtn.disabled = false;
     }
   });
 
+  // متابعة حالة تسجيل الدخول
+
+  onAuthStateChanged(auth, user => {
+
+    if (user) {
+
+      accountForm.style.display = "none";
+      accountStatus.style.display = "block";
+
+      userName.textContent =
+        user.displayName || "مستخدم MOGEN";
+
+      userEmail.textContent = user.email || "";
+
+    } else {
+
+      accountForm.style.display = "block";
+      accountStatus.style.display = "none";
+
+    }
+
+  });
+
+  // رسالة الاتصال
+
   const status = document.createElement("p");
+
   status.textContent = "MOGEN Books متصل بخدمات Firebase";
+
   status.style.cssText =
     "text-align:center;color:#78aaff;padding:10px;font-size:13px";
 
   document.querySelector("footer").appendChild(status);
+
 </script>
 
 </body>
 </html>
-
