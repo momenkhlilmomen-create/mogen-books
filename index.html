@@ -319,13 +319,20 @@
   }
 
   document.getElementById('searchInput').addEventListener('input',searchBooks);
-</script>
+</script>t>
+  
 <script type="module">
   import { initializeApp }
   from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
-  import { getAuth }
-  from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    updateProfile
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
   import { getFirestore }
   from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
@@ -339,21 +346,115 @@
     appId: "1:596824927677:web:baace2ab89d66c87eaf6d4"
   };
 
-  try {
-    const app = initializeApp(firebaseConfig);
-    window.mogenAuth = getAuth(app);
-    window.mogenDB = getFirestore(app);
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-    const status = document.createElement("p");
-    status.textContent = "MOGEN Books متصل بخدمات Firebase";
-    status.style.cssText =
-      "text-align:center;color:#78aaff;padding:10px;font-size:13px";
+  window.mogenAuth = auth;
+  window.mogenDB = db;
 
-    document.querySelector("footer").appendChild(status);
-  } catch (error) {
-    console.error("Firebase error:", error);
+  const nameInput = document.getElementById("accountName");
+  const emailInput = document.getElementById("accountEmail");
+  const passwordInput = document.getElementById("accountPassword");
+  const message = document.getElementById("accountMessage");
+
+  const registerBtn = document.getElementById("registerBtn");
+  const loginBtn = document.getElementById("loginBtn");
+
+  function showMessage(text, color = "#78aaff") {
+    message.textContent = text;
+    message.style.color = color;
   }
+
+  function friendlyError(error) {
+    const errors = {
+      "auth/email-already-in-use": "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
+      "auth/invalid-email": "البريد الإلكتروني غير صحيح.",
+      "auth/weak-password": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+      "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
+      "auth/network-request-failed": "تحقق من اتصال الإنترنت وحاول مجدداً.",
+      "auth/too-many-requests": "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً."
+    };
+
+    return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
+  }
+
+  registerBtn.addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!name || !email || !password) {
+      showMessage("يرجى ملء جميع الحقول.", "#ff8585");
+      return;
+    }
+
+    if (password.length < 6) {
+      showMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.", "#ff8585");
+      return;
+    }
+
+    registerBtn.disabled = true;
+    showMessage("جارٍ إنشاء الحساب...");
+
+    try {
+      const result = await createUserWithEmailAndPassword(
+        auth, email, password
+      );
+
+      await updateProfile(result.user, {
+        displayName: name
+      });
+
+      showMessage("تم إنشاء حسابك بنجاح! أهلاً بك في MOGEN Books.");
+      passwordInput.value = "";
+    } catch (error) {
+      showMessage(friendlyError(error), "#ff8585");
+    } finally {
+      registerBtn.disabled = false;
+    }
+  });
+
+  loginBtn.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email || !password) {
+      showMessage("أدخل البريد الإلكتروني وكلمة المرور.", "#ff8585");
+      return;
+    }
+
+    loginBtn.disabled = true;
+    showMessage("جارٍ تسجيل الدخول...");
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      showMessage("تم تسجيل الدخول بنجاح!");
+      passwordInput.value = "";
+    } catch (error) {
+      showMessage(friendlyError(error), "#ff8585");
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      showMessage(
+        "مرحباً " + (user.displayName || user.email) +
+        "، أنت مسجل الدخول."
+      );
+    }
+  });
+
+  const status = document.createElement("p");
+  status.textContent = "MOGEN Books متصل بخدمات Firebase";
+  status.style.cssText =
+    "text-align:center;color:#78aaff;padding:10px;font-size:13px";
+
+  document.querySelector("footer").appendChild(status);
 </script>
+
 </body>
 </html>
 
