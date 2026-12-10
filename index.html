@@ -5,302 +5,527 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d18">
-  <title>MOGEN Books | عالم الكتب الإلكترونية</title>
-  <meta name="description" content="اكتشف الكتب الإلكترونية وانشر كتابك مع MOGEN Books.">
+  <meta name="description" content="MOGEN Books - منصة عالمية لاكتشاف الكتب الإلكترونية ونشرها.">
+  <title>MOGEN Books | Think Beyond. Create More.</title>
 
   <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    :root{
-      --bg:#080d18;
-      --panel:#111a2b;
-      --blue:#3478f6;
-      --light:#eaf0ff;
-      --muted:#9aa8c0;
-      --border:#25324a;
-    }
-    body{
-      font-family:Arial,Tahoma,sans-serif;
-      background:var(--bg);
-      color:var(--light);
-      line-height:1.8;
-    }
-    a{text-decoration:none;color:inherit}
-    button,input,textarea{font:inherit}
-    button{cursor:pointer}
-    .container{width:min(1120px,92%);margin:auto}
-
-    header{
-      border-bottom:1px solid var(--border);
-      background:#080d18ee;
-      position:sticky;
-      top:0;
-      z-index:10;
-      backdrop-filter:blur(12px);
-    }
-    .nav{
-      min-height:76px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:20px;
-    }
-    .logo{font-size:24px;font-weight:900;letter-spacing:1px}
-    .logo span{color:#5590ff}
-    .links{display:flex;gap:24px;color:var(--muted);font-size:14px}
-    .links a:hover{color:white}
-
-    .btn{
-      display:inline-block;
-      border:0;
-      border-radius:10px;
-      background:var(--blue);
-      color:white;
-      padding:11px 19px;
-      font-weight:bold;
-      cursor:pointer;
-    }
-    .btn:hover{background:#2264dd}
-    .btn:disabled{opacity:.5;cursor:not-allowed}
-    .secondary-btn{
-      background:#263650;
-      margin-right:6px;
-    }
-    .secondary-btn:hover{background:#344968}
-
-    .hero{
-      padding:85px 0 65px;
-      text-align:center;
-      background:radial-gradient(ellipse at top,#16366a55,transparent 65%);
-    }
-    .tag{
-      display:inline-block;
-      border:1px solid #31528a;
-      color:#8eb7ff;
-      padding:5px 14px;
-      border-radius:30px;
-      font-size:13px;
-    }
-    h1{
-      font-size:clamp(36px,7vw,65px);
-      line-height:1.3;
-      margin:22px 0;
-    }
-    h1 span{color:#5590ff}
-    .hero p{
-      color:var(--muted);
-      max-width:650px;
-      margin:0 auto 28px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    .search{
-      max-width:580px;
-      margin:30px auto 0;
-      display:flex;
-      background:var(--panel);
-      border:1px solid var(--border);
-      border-radius:13px;
-      padding:6px;
-      gap:7px;
-    }
-    .search input{
-      flex:1;
-      min-width:0;
-      background:transparent;
-      color:white;
-      border:0;
-      outline:0;
-      padding:12px;
+    :root {
+      --bg: #080d18;
+      --panel: #111a2b;
+      --panel2: #0d1525;
+      --blue: #3478f6;
+      --blue2: #5590ff;
+      --light: #eaf0ff;
+      --muted: #9aa8c0;
+      --border: #25324a;
+      --green: #48d6a0;
+      --red: #ff8585;
     }
 
-    .section{padding:48px 0}
-    .section-head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:15px;
-      margin-bottom:24px;
-    }
-    .section-head h2{font-size:25px}
-    .muted{color:var(--muted);font-size:14px}
-
-    .categories{
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:14px;
-    }
-    .category{
-      background:var(--panel);
-      border:1px solid var(--border);
-      padding:20px;
-      border-radius:13px;
-      text-align:center;
-      cursor:pointer;
-      transition:.2s;
-    }
-    .category:hover{
-      border-color:var(--blue);
-      transform:translateY(-3px);
-    }
-    .category .emoji{font-size:28px}
-    .category p{font-weight:bold;margin-top:7px}
-
-    .books{
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:18px;
-    }
-    .book{
-      background:var(--panel);
-      border:1px solid var(--border);
-      border-radius:14px;
-      overflow:hidden;
-      transition:.2s;
-    }
-    .book:hover{
-      transform:translateY(-4px);
-      border-color:#426db7;
-    }
-    .cover{
-      height:190px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      text-align:center;
-      padding:20px;
-      background:linear-gradient(145deg,#172e55,#101827);
-      font-size:25px;
-      font-weight:bold;
-      color:white;
-    }
-    .cover.blue{background:linear-gradient(145deg,#164b94,#101827)}
-    .cover.purple{background:linear-gradient(145deg,#503b86,#101827)}
-    .cover.green{background:linear-gradient(145deg,#17634f,#101827)}
-    .book-info{padding:15px}
-    .book-info h3{font-size:16px;margin-bottom:5px}
-    .book-info p{color:var(--muted);font-size:13px}
-    .book-bottom{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      margin-top:15px;
-    }
-    .price{color:#78aaff;font-weight:bold}
-    .small-btn{font-size:12px;padding:7px 11px}
-    .empty{
-      display:none;
-      text-align:center;
-      color:var(--muted);
-      padding:35px;
+    html {
+      scroll-behavior: smooth;
     }
 
-    .author-box{
-      background:linear-gradient(120deg,#142c51,#101827);
-      border:1px solid #294574;
-      border-radius:18px;
-      padding:35px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:25px;
+    body {
+      font-family: Arial, Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--light);
+      line-height: 1.8;
+      min-height: 100vh;
     }
-    .author-box h2{font-size:27px;margin-bottom:8px}
-    .author-box p{color:var(--muted);max-width:580px}
 
-    .author-form{
-      display:none;
-      margin-top:20px;
-      padding:22px;
-      background:#0b1425;
-      border:1px solid var(--border);
-      border-radius:14px;
+    a {
+      text-decoration: none;
+      color: inherit;
     }
-    .author-form h3{margin-bottom:8px}
-    .author-form label{
-      display:block;
-      margin-top:12px;
+
+    button, input, textarea {
+      font: inherit;
     }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: auto;
+    }
+
+    /* Header */
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #080d18ee;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+    }
+
+    .nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      color: var(--blue2);
+    }
+
+    .links {
+      display: flex;
+      gap: 23px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .links a {
+      transition: .2s;
+    }
+
+    .links a:hover {
+      color: white;
+    }
+
+    /* Buttons */
+
+    .btn {
+      display: inline-block;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: white;
+      padding: 11px 19px;
+      font-weight: bold;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      background: #2264dd;
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn {
+      background: #263650;
+      margin-right: 6px;
+    }
+
+    .secondary-btn:hover {
+      background: #344968;
+    }
+
+    .small-btn {
+      font-size: 12px;
+      padding: 7px 11px;
+    }
+
+    /* Hero */
+
+    .hero {
+      padding: 90px 0 70px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at top, #16366a66, transparent 65%);
+    }
+
+    .tag {
+      display: inline-block;
+      border: 1px solid #31528a;
+      color: #8eb7ff;
+      background: #14274766;
+      padding: 5px 15px;
+      border-radius: 30px;
+      font-size: 13px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 7vw, 65px);
+      line-height: 1.3;
+      margin: 22px 0;
+    }
+
+    h1 span {
+      color: var(--blue2);
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      max-width: 580px;
+      margin: 30px auto 0;
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 6px;
+      gap: 7px;
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      color: white;
+      border: 0;
+      outline: 0;
+      padding: 12px;
+    }
+
+    /* Sections */
+
+    .section {
+      padding: 50px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: 25px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Categories */
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .category {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 22px;
+      border-radius: 13px;
+      text-align: center;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .category:hover,
+    .category.active {
+      border-color: var(--blue);
+      background: #142440;
+      transform: translateY(-3px);
+    }
+
+    .category .emoji {
+      font-size: 29px;
+    }
+
+    .category p {
+      font-weight: bold;
+      margin-top: 7px;
+    }
+
+    /* Books */
+
+    .books {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .book {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: .2s;
+    }
+
+    .book:hover {
+      transform: translateY(-4px);
+      border-color: #426db7;
+    }
+
+    .cover {
+      height: 195px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(145deg, #172e55, #101827);
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .cover.blue {
+      background: linear-gradient(145deg, #164b94, #101827);
+    }
+
+    .cover.purple {
+      background: linear-gradient(145deg, #503b86, #101827);
+    }
+
+    .cover.green {
+      background: linear-gradient(145deg, #17634f, #101827);
+    }
+
+    .book-info {
+      padding: 15px;
+    }
+
+    .book-info h3 {
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+
+    .book-info p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .book-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .price {
+      color: #78aaff;
+      font-weight: bold;
+    }
+
+    .empty {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      padding: 35px;
+    }
+
+    /* Author section */
+
+    .author-box {
+      background: linear-gradient(120deg, #142c51, #101827);
+      border: 1px solid #294574;
+      border-radius: 18px;
+      padding: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+    }
+
+    .author-box h2 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .author-box p {
+      color: var(--muted);
+      max-width: 580px;
+    }
+
+    .author-form {
+      display: none;
+      margin-top: 20px;
+      padding: 22px;
+      background: #0b1425;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .author-form h3 {
+      margin-bottom: 8px;
+    }
+
+    .author-form label {
+      display: block;
+      margin-top: 12px;
+    }
+
     .author-form input,
-    .author-form textarea{
-      display:block;
-      width:100%;
-      padding:12px;
-      margin-top:7px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      background:var(--bg);
-      color:white;
-      outline:none;
+    .author-form textarea {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 7px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: white;
+      outline: none;
     }
-    .author-form textarea{
-      min-height:120px;
-      resize:vertical;
+
+    .author-form textarea {
+      min-height: 120px;
+      resize: vertical;
     }
+
     .author-form input:focus,
-    .author-form textarea:focus{
-      border-color:var(--blue);
-    }
-    .author-form button{margin-top:16px}
-
-    .account-box{
-      display:block;
-      max-width:520px;
-      margin:auto;
-    }
-    .account-box label{
-      display:block;
-      margin-top:12px;
-    }
-    .account-input{
-      display:block;
-      width:100%;
-      padding:12px;
-      margin:7px 0 15px;
-      border-radius:9px;
-      border:1px solid var(--border);
-      background:var(--bg);
-      color:white;
-      outline:none;
-    }
-    .account-input:focus{border-color:var(--blue)}
-    .account-message{
-      margin-top:15px;
-      color:#78aaff;
-      font-size:14px;
-      overflow-wrap:anywhere;
-    }
-    .account-status{
-      margin-top:18px;
-      padding:15px;
-      border:1px solid var(--border);
-      background:#080d18;
-      border-radius:10px;
-      display:none;
-    }
-    .account-status p{margin:4px 0}
-
-    footer{
-      border-top:1px solid var(--border);
-      padding:30px 0;
-      color:var(--muted);
-      font-size:13px;
-    }
-    .footer-inner{
-      display:flex;
-      justify-content:space-between;
-      gap:15px;
-      flex-wrap:wrap;
+    .author-form textarea:focus {
+      border-color: var(--blue);
     }
 
-    @media(max-width:750px){
-      .links{display:none}
-      .categories{grid-template-columns:repeat(2,1fr)}
-      .books{grid-template-columns:repeat(2,1fr);gap:12px}
-      .cover{height:155px;font-size:20px}
-      .author-box{display:block}
-      .author-box .btn{margin-top:18px}
+    .author-form button {
+      margin-top: 16px;
     }
-    @media(max-width:360px){
-      .books{grid-template-columns:1fr}
+
+    /* Account */
+
+    .account-box {
+      display: block;
+      max-width: 540px;
+      margin: auto;
+    }
+
+    .account-box label {
+      display: block;
+      margin-top: 12px;
+    }
+
+    .account-input {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: white;
+      outline: none;
+    }
+
+    .account-input:focus {
+      border-color: var(--blue);
+    }
+
+    .account-message {
+      margin-top: 15px;
+      color: #78aaff;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .account-status {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: #080d18;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .account-status p {
+      margin: 5px 0;
+    }
+
+    .role-text {
+      color: var(--blue2);
+      font-weight: bold;
+    }
+
+    .status-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Footer */
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+
+    @media(max-width: 750px) {
+      .links {
+        display: none;
+      }
+
+      .categories {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .books {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .cover {
+        height: 155px;
+        font-size: 20px;
+      }
+
+      .author-box {
+        display: block;
+      }
+
+      .author-box .btn {
+        margin-top: 18px;
+      }
+
+      .hero {
+        padding: 65px 0 50px;
+      }
+    }
+
+    @media(max-width: 360px) {
+      .books {
+        grid-template-columns: 1fr;
+      }
+
+      .logo {
+        font-size: 21px;
+      }
     }
   </style>
 </head>
@@ -325,8 +550,11 @@
 
 <main>
 
+  <!-- الصفحة الرئيسية -->
+
   <section class="hero" id="home">
     <div class="container">
+
       <span class="tag">عالم من المعرفة بين يديك</span>
 
       <h1>اكتشف عالماً من <span>الكتب</span></h1>
@@ -336,23 +564,35 @@
         وابدأ رحلتك المعرفية مع MOGEN Books.
       </p>
 
-      <a class="btn" href="#books">اكتشف الكتب</a>
+      <div class="hero-actions">
+        <a class="btn" href="#books">اكتشف الكتب</a>
+        <a class="btn secondary-btn" href="#authors">كن مؤلفاً معنا</a>
+      </div>
 
       <div class="search">
-        <input id="searchInput" type="search"
-          placeholder="ابحث عن كتاب أو مؤلف...">
-        <button class="btn" id="searchBtn">بحث</button>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="ابحث عن كتاب أو مؤلف..."
+          aria-label="البحث عن كتاب"
+        >
+        <button class="btn" id="searchBtn" type="button">بحث</button>
       </div>
+
     </div>
   </section>
 
+  <!-- التصنيفات -->
+
   <section class="section container" id="categories">
+
     <div class="section-head">
       <h2>تصفح التصنيفات</h2>
       <span class="muted">اكتشف ما يناسب اهتماماتك</span>
     </div>
 
     <div class="categories">
+
       <div class="category" data-filter="تطوير الذات">
         <div class="emoji">🧠</div>
         <p>تطوير الذات</p>
@@ -372,65 +612,87 @@
         <div class="emoji">🎓</div>
         <p>التعليم</p>
       </div>
+
     </div>
   </section>
 
+  <!-- الكتب -->
+
   <section class="section container" id="books">
+
     <div class="section-head">
       <div>
         <h2>اكتشف الكتب</h2>
-        <p class="muted">مجموعة تجريبية لعرض شكل المتجر</p>
+        <p class="muted">نماذج تجريبية لتصميم متجر الكتب</p>
       </div>
 
-      <button class="btn small-btn" id="showAllBtn">عرض الكل</button>
+      <button class="btn small-btn" id="showAllBtn" type="button">
+        عرض الكل
+      </button>
     </div>
 
     <div class="books" id="bookList">
 
       <article class="book" data-category="تطوير الذات">
         <div class="cover">رحلة تطوير الذات</div>
+
         <div class="book-info">
           <h3>رحلة تطوير الذات</h3>
           <p>مؤلف تجريبي</p>
+
           <div class="book-bottom">
             <span class="price">5.00 $</span>
-            <button class="btn small-btn book-details">التفاصيل</button>
+            <button class="btn small-btn book-details" type="button">
+              التفاصيل
+            </button>
           </div>
         </div>
       </article>
 
       <article class="book" data-category="الأعمال">
         <div class="cover blue">أساسيات ريادة الأعمال</div>
+
         <div class="book-info">
           <h3>أساسيات ريادة الأعمال</h3>
           <p>مؤلف تجريبي</p>
+
           <div class="book-bottom">
             <span class="price">8.00 $</span>
-            <button class="btn small-btn book-details">التفاصيل</button>
+            <button class="btn small-btn book-details" type="button">
+              التفاصيل
+            </button>
           </div>
         </div>
       </article>
 
       <article class="book" data-category="التقنية">
         <div class="cover purple">مدخل إلى الذكاء الاصطناعي</div>
+
         <div class="book-info">
           <h3>مدخل إلى الذكاء الاصطناعي</h3>
           <p>مؤلف تجريبي</p>
+
           <div class="book-bottom">
             <span class="price">7.00 $</span>
-            <button class="btn small-btn book-details">التفاصيل</button>
+            <button class="btn small-btn book-details" type="button">
+              التفاصيل
+            </button>
           </div>
         </div>
       </article>
 
       <article class="book" data-category="التعليم">
         <div class="cover green">تعلم بذكاء</div>
+
         <div class="book-info">
           <h3>تعلم بذكاء</h3>
           <p>مؤلف تجريبي</p>
+
           <div class="book-bottom">
             <span class="price">4.00 $</span>
-            <button class="btn small-btn book-details">التفاصيل</button>
+            <button class="btn small-btn book-details" type="button">
+              التفاصيل
+            </button>
           </div>
         </div>
       </article>
@@ -440,12 +702,18 @@
     <div class="empty" id="emptyMessage">
       لم نعثر على كتب مطابقة.
     </div>
+
   </section>
 
+  <!-- المؤلفون -->
+
   <section class="section container" id="authors">
+
     <div class="author-box">
+
       <div>
         <h2>هل أنت مؤلف؟</h2>
+
         <p>
           شارك أفكارك مع القراء حول العالم.
           ستكون MOGEN Books مساحة لنشر كتبك
@@ -453,38 +721,63 @@
         </p>
       </div>
 
-      <button class="btn" id="authorBtn">انضم كمؤلف</button>
+      <button class="btn" id="authorBtn" type="button">
+        انضم كمؤلف
+      </button>
+
     </div>
 
     <div class="author-form" id="authorForm">
+
       <h3>طلب الانضمام كمؤلف</h3>
+
       <p class="muted">
         أخبرنا عن نفسك وعن الكتب التي ترغب في نشرها.
       </p>
 
       <label for="authorName">اسم المؤلف</label>
-      <input id="authorName" type="text"
-        maxlength="100" placeholder="اسمك">
+
+      <input
+        id="authorName"
+        type="text"
+        maxlength="100"
+        placeholder="اسمك"
+      >
 
       <label for="authorEmail">البريد الإلكتروني</label>
-      <input id="authorEmail" type="email" readonly>
+
+      <input
+        id="authorEmail"
+        type="email"
+        readonly
+      >
 
       <label for="authorBio">نبذة عنك</label>
-      <textarea id="authorBio" maxlength="1000"
-        placeholder="اكتب نبذة عن نفسك وخبرتك ونوع الكتب التي تريد نشرها..."></textarea>
+
+      <textarea
+        id="authorBio"
+        maxlength="1000"
+        placeholder="اكتب نبذة عن نفسك وخبرتك ونوع الكتب التي تريد نشرها..."
+      ></textarea>
 
       <button class="btn" id="submitAuthorBtn" type="button">
         إرسال طلب الانضمام
       </button>
 
       <p class="account-message" id="authorMessage"></p>
+
     </div>
   </section>
 
+  <!-- الحساب -->
+
   <section class="section container" id="account">
+
     <div class="author-box account-box">
 
-      <h2 style="margin-bottom:15px">حسابك في MOGEN Books</h2>
+      <h2 style="margin-bottom:15px">
+        حسابك في MOGEN Books
+      </h2>
 
       <p class="muted" style="margin-bottom:20px">
         أنشئ حساباً جديداً أو سجّل الدخول لمتابعة رحلتك معنا.
@@ -493,18 +786,34 @@
       <div id="accountForm">
 
         <label for="accountName">الاسم</label>
-        <input class="account-input" id="accountName"
-          type="text" placeholder="اسمك" autocomplete="name">
+
+        <input
+          class="account-input"
+          id="accountName"
+          type="text"
+          placeholder="اسمك"
+          autocomplete="name"
+        >
 
         <label for="accountEmail">البريد الإلكتروني</label>
-        <input class="account-input" id="accountEmail"
-          type="email" placeholder="example@email.com"
-          autocomplete="email">
+
+        <input
+          class="account-input"
+          id="accountEmail"
+          type="email"
+          placeholder="example@email.com"
+          autocomplete="email"
+        >
 
         <label for="accountPassword">كلمة المرور</label>
-        <input class="account-input" id="accountPassword"
-          type="password" placeholder="كلمة المرور"
-          autocomplete="current-password">
+
+        <input
+          class="account-input"
+          id="accountPassword"
+          type="password"
+          placeholder="كلمة المرور"
+          autocomplete="current-password"
+        >
 
         <button class="btn" type="button" id="registerBtn">
           إنشاء حساب
@@ -514,17 +823,43 @@
           تسجيل الدخول
         </button>
 
+        <p style="margin-top:12px">
+          <button
+            type="button"
+            id="resetPasswordBtn"
+            style="background:none;border:0;color:#78aaff;text-decoration:underline"
+          >
+            نسيت كلمة المرور؟
+          </button>
+        </p>
+
       </div>
 
       <div class="account-status" id="accountStatus">
-        <p><strong>حالة الحساب:</strong> <span id="userName"></span></p>
-        <p><strong>البريد:</strong> <span id="userEmail"></span></p>
-        <p><strong>نوع الحساب:</strong> قارئ</p>
-        <p class="muted">أنت مسجل الدخول في MOGEN Books.</p>
+
+        <p>
+          <strong>حالة الحساب:</strong>
+          <span id="userName"></span>
+        </p>
+
+        <p>
+          <strong>البريد:</strong>
+          <span id="userEmail"></span>
+        </p>
+
+        <p>
+          <strong>نوع الحساب:</strong>
+          <span class="role-text" id="userRole">جارٍ تحميل الدور...</span>
+        </p>
+
+        <p class="status-note" id="roleNote">
+          أنت مسجل الدخول في MOGEN Books.
+        </p>
 
         <button class="btn secondary-btn" id="logoutBtn" type="button">
           تسجيل الخروج
         </button>
+
       </div>
 
       <p class="account-message" id="accountMessage"></p>
@@ -541,6 +876,8 @@
   </div>
 </footer>
 
+<!-- البحث والتصنيفات -->
+
 <script>
   const searchInput = document.getElementById("searchInput");
   const bookCards = document.querySelectorAll(".book");
@@ -550,32 +887,55 @@
     const value = searchInput.value.trim().toLowerCase();
     let count = 0;
 
+    document.querySelectorAll(".category").forEach(category => {
+      category.classList.remove("active");
+    });
+
     bookCards.forEach(book => {
       const match = book.innerText.toLowerCase().includes(value);
+
       book.style.display = match ? "" : "none";
+
       if (match) count++;
     });
 
     emptyMessage.style.display = count ? "none" : "block";
   }
 
-  function filterBooks(category) {
+  function filterBooks(categoryName) {
     let count = 0;
 
     bookCards.forEach(book => {
-      const match = book.dataset.category === category;
+      const match = book.dataset.category === categoryName;
+
       book.style.display = match ? "" : "none";
+
       if (match) count++;
+    });
+
+    document.querySelectorAll(".category").forEach(category => {
+      category.classList.toggle(
+        "active",
+        category.dataset.filter === categoryName
+      );
     });
 
     emptyMessage.style.display = count ? "none" : "block";
 
-    document.getElementById("books")
-      .scrollIntoView({ behavior: "smooth" });
+    document.getElementById("books").scrollIntoView({
+      behavior: "smooth"
+    });
   }
 
   function showAll() {
-    bookCards.forEach(book => book.style.display = "");
+    bookCards.forEach(book => {
+      book.style.display = "";
+    });
+
+    document.querySelectorAll(".category").forEach(category => {
+      category.classList.remove("active");
+    });
+
     emptyMessage.style.display = "none";
     searchInput.value = "";
   }
@@ -596,10 +956,14 @@
 
   document.querySelectorAll(".book-details").forEach(button => {
     button.addEventListener("click", () => {
-      alert("هذه نسخة تجريبية. نظام تفاصيل الكتب والشراء سيضاف لاحقاً.");
+      alert(
+        "هذه الكتب نماذج تجريبية. تفاصيل الكتب والشراء الحقيقي سيضافان في مرحلة لاحقة."
+      );
     });
   });
 </script>
+
+<!-- Firebase -->
 
 <script type="module">
 
@@ -613,7 +977,8 @@
     signInWithEmailAndPassword,
     signOut,
     onAuthStateChanged,
-    updateProfile
+    updateProfile,
+    sendPasswordResetEmail
   } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
   import {
@@ -621,8 +986,11 @@
     doc,
     getDoc,
     setDoc,
+    onSnapshot,
     serverTimestamp
   } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+  // إعدادات Firebase الأصلية لمشروع MOGEN Books
 
   const firebaseConfig = {
     apiKey: "AIzaSyDyx3HsOPRKHT0ZgyMim85NR8HfK8Y4NJY",
@@ -640,25 +1008,50 @@
   window.mogenAuth = auth;
   window.mogenDB = db;
 
+  // عناصر الحساب
+
   const nameInput = document.getElementById("accountName");
   const emailInput = document.getElementById("accountEmail");
   const passwordInput = document.getElementById("accountPassword");
 
   const message = document.getElementById("accountMessage");
+
   const registerBtn = document.getElementById("registerBtn");
   const loginBtn = document.getElementById("loginBtn");
   const logoutBtn = document.getElementById("logoutBtn");
+  const resetPasswordBtn = document.getElementById("resetPasswordBtn");
 
   const accountForm = document.getElementById("accountForm");
   const accountStatus = document.getElementById("accountStatus");
 
   const userName = document.getElementById("userName");
   const userEmail = document.getElementById("userEmail");
+  const userRole = document.getElementById("userRole");
+  const roleNote = document.getElementById("roleNote");
+
+  // عناصر طلب المؤلف
+
+  const authorBtn = document.getElementById("authorBtn");
+  const authorForm = document.getElementById("authorForm");
+  const authorName = document.getElementById("authorName");
+  const authorEmail = document.getElementById("authorEmail");
+  const authorBio = document.getElementById("authorBio");
+  const submitAuthorBtn = document.getElementById("submitAuthorBtn");
+  const authorMessage = document.getElementById("authorMessage");
+
+  // عرض الرسائل
 
   function showMessage(text, color = "#78aaff") {
     message.textContent = text;
     message.style.color = color;
   }
+
+  function showAuthorMessage(text, color = "#78aaff") {
+    authorMessage.textContent = text;
+    authorMessage.style.color = color;
+  }
+
+  // رسائل أخطاء Firebase
 
   function friendlyError(error) {
     const errors = {
@@ -674,50 +1067,148 @@
       "auth/invalid-credential":
         "البريد أو كلمة المرور غير صحيحة.",
 
+      "auth/user-not-found":
+        "لا يوجد حساب بهذا البريد الإلكتروني.",
+
+      "auth/wrong-password":
+        "كلمة المرور غير صحيحة.",
+
       "auth/network-request-failed":
         "تحقق من اتصال الإنترنت وحاول مجدداً.",
 
       "auth/too-many-requests":
         "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.",
 
+      "auth/operation-not-allowed":
+        "هذه العملية غير مفعّلة في إعدادات Firebase.",
+
+      "auth/invalid-action-code":
+        "رابط العملية غير صالح أو انتهت صلاحيته.",
+
       "permission-denied":
-        "تم رفض الوصول إلى قاعدة البيانات. تحقق من قواعد Firestore."
+        "تم رفض الوصول إلى قاعدة البيانات. تحقق من قواعد Firestore.",
+
+      "unavailable":
+        "الخدمة غير متاحة حالياً. تحقق من الإنترنت."
     };
 
-    return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
+    return errors[error.code] || "حدث خطأ غير متوقع. حاول مرة أخرى.";
   }
 
-  // إنشاء ملف المستخدم في Firestore
+  // إنشاء ملف المستخدم إن لم يكن موجوداً
 
   async function ensureUserProfile(user) {
     const userRef = doc(db, "users", user.uid);
     const userSnapshot = await getDoc(userRef);
 
     if (userSnapshot.exists()) {
-      return;
+      return userSnapshot.data();
     }
 
-    await setDoc(userRef, {
+    const newProfile = {
       name: user.displayName || "",
       email: user.email || "",
       role: "reader",
       createdAt: serverTimestamp()
-    });
+    };
+
+    await setDoc(userRef, newProfile);
+
+    return newProfile;
   }
 
-  // عناصر نموذج طلب المؤلف
+  // ترجمة أدوار الحساب
 
-  const authorBtn = document.getElementById("authorBtn");
-  const authorForm = document.getElementById("authorForm");
-  const authorName = document.getElementById("authorName");
-  const authorEmail = document.getElementById("authorEmail");
-  const authorBio = document.getElementById("authorBio");
-  const submitAuthorBtn = document.getElementById("submitAuthorBtn");
-  const authorMessage = document.getElementById("authorMessage");
+  function translateRole(role) {
+    const roles = {
+      reader: "قارئ",
+      author: "مؤلف",
+      admin: "مدير المنصة",
 
-  // فتح نموذج المؤلف
+      "قارئ": "قارئ",
+      "مؤلف": "مؤلف",
+      "المؤلف": "مؤلف",
+      "مدير": "مدير المنصة",
+      "مدير المنصة": "مدير المنصة"
+    };
+
+    const normalized = String(role || "").trim().toLowerCase();
+
+    return roles[normalized] || "دور غير معروف";
+  }
+
+  // الاشتراك المباشر في ملف المستخدم
+  // هذا الجزء هو المسؤول عن تحديث نوع الحساب تلقائياً
+
+  let unsubscribeUser = null;
+
+  function stopUserListener() {
+    if (unsubscribeUser) {
+      unsubscribeUser();
+      unsubscribeUser = null;
+    }
+  }
+
+  function listenToUserProfile(user) {
+    stopUserListener();
+
+    userRole.textContent = "جارٍ تحميل الدور...";
+
+    const userRef = doc(db, "users", user.uid);
+
+    unsubscribeUser = onSnapshot(
+      userRef,
+
+      snapshot => {
+        if (!snapshot.exists()) {
+          userRole.textContent = "الملف غير موجود";
+          roleNote.textContent =
+            "تعذر العثور على بيانات الحساب في قاعدة البيانات.";
+          return;
+        }
+
+        const data = snapshot.data();
+        const translatedRole = translateRole(data.role);
+
+        userRole.textContent = translatedRole;
+
+        if (translatedRole === "مؤلف") {
+          roleNote.textContent =
+            "تم اعتماد حسابك كمؤلف في MOGEN Books.";
+
+          authorBtn.textContent = "حساب المؤلف معتمد";
+        } else if (translatedRole === "مدير المنصة") {
+          roleNote.textContent =
+            "لديك صلاحيات إدارة المنصة.";
+
+          authorBtn.textContent = "إدارة حساب المؤلف";
+        } else if (translatedRole === "قارئ") {
+          roleNote.textContent =
+            "يمكنك القراءة والتقدم بطلب للانضمام كمؤلف.";
+
+          authorBtn.textContent = "انضم كمؤلف";
+        } else {
+          roleNote.textContent =
+            "يرجى التواصل مع إدارة المنصة للتحقق من حسابك.";
+        }
+      },
+
+      error => {
+        console.error("User profile listener error:", error);
+
+        userRole.textContent = "تعذر تحميل الدور";
+
+        roleNote.textContent =
+          "تحقق من اتصال الإنترنت وقواعد Firestore.";
+      }
+    );
+  }
+
+  // فتح نموذج المؤلف والتحقق من حالة الحساب والطلب
 
   authorBtn.addEventListener("click", async () => {
+    const user = auth.currentUser;
+
     authorForm.style.display = "block";
 
     authorForm.scrollIntoView({
@@ -725,12 +1216,11 @@
       block: "nearest"
     });
 
-    const user = auth.currentUser;
-
     if (!user) {
-      authorMessage.textContent =
-        "سجّل الدخول أولاً حتى تتمكن من تقديم طلب مؤلف.";
-      authorMessage.style.color = "#ff8585";
+      showAuthorMessage(
+        "سجّل الدخول أولاً حتى تتمكن من تقديم طلب مؤلف.",
+        "#ff8585"
+      );
 
       document.getElementById("account").scrollIntoView({
         behavior: "smooth"
@@ -739,97 +1229,36 @@
       return;
     }
 
+    submitAuthorBtn.disabled = true;
+
     authorName.value = user.displayName || "";
     authorEmail.value = user.email || "";
-    authorMessage.textContent = "جارٍ التحقق من طلبك السابق...";
-    submitAuthorBtn.disabled = true;
+
+    showAuthorMessage("جارٍ التحقق من بيانات حسابك...");
 
     try {
-      const existing = await getDoc(
-        doc(db, "authorApplications", user.uid)
-      );
+      const profileRef = doc(db, "users", user.uid);
+      const profileSnapshot = await getDoc(profileRef);
 
-      if (existing.exists()) {
-        const data = existing.data();
+      if (profileSnapshot.exists()) {
+        const profile = profileSnapshot.data();
+        const role = translateRole(profile.role);
 
-        if (data.status === "pending") {
-          authorMessage.textContent =
-            "طلبك موجود بالفعل وحالته: قيد المراجعة.";
-        } else {
-          authorMessage.textContent =
-            "لديك طلب سابق. تواصل مع إدارة المنصة لمعرفة حالته.";
-        }
-
-        return;
-      }
-
-      authorMessage.textContent =
-        "يمكنك الآن تعبئة الطلب وإرساله.";
-
-    } catch (error) {
-      console.error("Checking author application:", error);
-      authorMessage.textContent =
-        "تعذر التحقق من الطلب السابق. حاول مرة أخرى.";
-    } finally {
-      const currentUser = auth.currentUser;
-
-      if (currentUser) {
-        try {
-          const check = await getDoc(
-            doc(db, "authorApplications", currentUser.uid)
+        if (role === "مؤلف") {
+          showAuthorMessage(
+            "حسابك معتمد بالفعل كمؤلف. لا تحتاج إلى إرسال طلب جديد."
           );
-          submitAuthorBtn.disabled = check.exists();
-        } catch (error) {
-          submitAuthorBtn.disabled = true;
+          return;
+        }
+
+        if (role === "مدير المنصة") {
+          showAuthorMessage(
+            "حسابك لديه صلاحيات إدارة المنصة."
+          );
+          return;
         }
       }
-    }
-  });
 
-  // إرسال طلب المؤلف
-
-  submitAuthorBtn.addEventListener("click", async () => {
-    const user = auth.currentUser;
-
-    if (!user) {
-      authorMessage.textContent = "يجب تسجيل الدخول أولاً.";
-      authorMessage.style.color = "#ff8585";
-      return;
-    }
-
-    const name = authorName.value.trim();
-    const bio = authorBio.value.trim();
-
-    if (!name || !bio) {
-      authorMessage.textContent = "يرجى ملء الاسم والنبذة.";
-      authorMessage.style.color = "#ff8585";
-      return;
-    }
-
-    if (name.length > 100) {
-      authorMessage.textContent = "الاسم طويل جداً.";
-      authorMessage.style.color = "#ff8585";
-      return;
-    }
-
-    if (bio.length < 20) {
-      authorMessage.textContent =
-        "اكتب نبذة لا تقل عن 20 حرفاً.";
-      authorMessage.style.color = "#ff8585";
-      return;
-    }
-
-    if (bio.length > 1000) {
-      authorMessage.textContent = "النبذة طويلة جداً.";
-      authorMessage.style.color = "#ff8585";
-      return;
-    }
-
-    submitAuthorBtn.disabled = true;
-    authorMessage.textContent = "جارٍ إرسال طلبك...";
-    authorMessage.style.color = "#78aaff";
-
-    try {
       const applicationRef = doc(
         db,
         "authorApplications",
@@ -839,8 +1268,127 @@
       const existing = await getDoc(applicationRef);
 
       if (existing.exists()) {
-        authorMessage.textContent =
-          "لديك طلب سابق بالفعل.";
+        const data = existing.data();
+
+        if (data.status === "pending") {
+          showAuthorMessage(
+            "طلبك موجود بالفعل وحالته: قيد المراجعة."
+          );
+        } else if (data.status === "approved") {
+          showAuthorMessage(
+            "تمت الموافقة على طلبك. إذا لم يظهر دور المؤلف في حسابك، أعد تحميل الصفحة."
+          );
+        } else if (data.status === "rejected") {
+          showAuthorMessage(
+            "تمت مراجعة طلبك السابق. تواصل مع إدارة المنصة لمعرفة الخطوة التالية."
+          );
+        } else {
+          showAuthorMessage(
+            "لديك طلب سابق. تواصل مع إدارة المنصة لمعرفة حالته."
+          );
+        }
+
+        return;
+      }
+
+      showAuthorMessage(
+        "يمكنك الآن تعبئة الطلب وإرساله."
+      );
+
+      submitAuthorBtn.disabled = false;
+
+    } catch (error) {
+      console.error("Checking author application:", error);
+
+      showAuthorMessage(
+        friendlyError(error),
+        "#ff8585"
+      );
+
+    }
+  });
+
+  // إرسال طلب المؤلف
+
+  submitAuthorBtn.addEventListener("click", async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      showAuthorMessage(
+        "يجب تسجيل الدخول أولاً.",
+        "#ff8585"
+      );
+      return;
+    }
+
+    const name = authorName.value.trim();
+    const bio = authorBio.value.trim();
+
+    if (!name || !bio) {
+      showAuthorMessage(
+        "يرجى ملء الاسم والنبذة.",
+        "#ff8585"
+      );
+      return;
+    }
+
+    if (name.length > 100) {
+      showAuthorMessage(
+        "الاسم طويل جداً.",
+        "#ff8585"
+      );
+      return;
+    }
+
+    if (bio.length < 20) {
+      showAuthorMessage(
+        "اكتب نبذة لا تقل عن 20 حرفاً.",
+        "#ff8585"
+      );
+      return;
+    }
+
+    if (bio.length > 1000) {
+      showAuthorMessage(
+        "النبذة طويلة جداً.",
+        "#ff8585"
+      );
+      return;
+    }
+
+    submitAuthorBtn.disabled = true;
+
+    showAuthorMessage("جارٍ إرسال طلبك...");
+
+    try {
+      const profileRef = doc(db, "users", user.uid);
+      const profileSnapshot = await getDoc(profileRef);
+
+      if (profileSnapshot.exists()) {
+        const role = translateRole(
+          profileSnapshot.data().role
+        );
+
+        if (role === "مؤلف" || role === "مدير المنصة") {
+          showAuthorMessage(
+            "حسابك لا يحتاج إلى طلب انضمام جديد."
+          );
+          return;
+        }
+      }
+
+      const applicationRef = doc(
+        db,
+        "authorApplications",
+        user.uid
+      );
+
+      const existing = await getDoc(applicationRef);
+
+      if (existing.exists()) {
+        showAuthorMessage(
+          "لديك طلب سابق بالفعل. لا يمكن إرسال طلب مكرر."
+        );
         return;
       }
 
@@ -852,35 +1400,37 @@
         createdAt: serverTimestamp()
       });
 
-      authorMessage.textContent =
-        "تم إرسال طلبك بنجاح! طلبك الآن قيد المراجعة.";
+      showAuthorMessage(
+        "تم إرسال طلبك بنجاح! طلبك الآن قيد المراجعة."
+      );
 
-      authorMessage.style.color = "#78aaff";
       authorBio.value = "";
 
     } catch (error) {
       console.error("Author application error:", error);
 
-      authorMessage.textContent =
-        friendlyError(error);
-
-      authorMessage.style.color = "#ff8585";
+      showAuthorMessage(
+        friendlyError(error),
+        "#ff8585"
+      );
 
     } finally {
-      submitAuthorBtn.disabled = false;
+      const currentUser = auth.currentUser;
 
-      if (auth.currentUser) {
+      if (currentUser) {
         try {
           const check = await getDoc(
-            doc(db, "authorApplications", auth.currentUser.uid)
+            doc(db, "authorApplications", currentUser.uid)
           );
 
-          if (check.exists()) {
-            submitAuthorBtn.disabled = true;
-          }
+          submitAuthorBtn.disabled = check.exists();
+
         } catch (error) {
-          console.error(error);
+          console.error("Checking application:", error);
+          submitAuthorBtn.disabled = true;
         }
+      } else {
+        submitAuthorBtn.disabled = false;
       }
     }
   });
@@ -893,7 +1443,18 @@
     const password = passwordInput.value;
 
     if (!name || !email || !password) {
-      showMessage("يرجى ملء جميع الحقول.", "#ff8585");
+      showMessage(
+        "يرجى ملء جميع الحقول.",
+        "#ff8585"
+      );
+      return;
+    }
+
+    if (name.length > 100) {
+      showMessage(
+        "الاسم طويل جداً.",
+        "#ff8585"
+      );
       return;
     }
 
@@ -906,6 +1467,7 @@
     }
 
     registerBtn.disabled = true;
+
     showMessage("جارٍ إنشاء الحساب...");
 
     try {
@@ -932,12 +1494,15 @@
 
       if (auth.currentUser) {
         showMessage(
-          "تم إنشاء الحساب، لكن تعذر حفظ ملف البيانات. " +
+          "تم إنشاء الحساب، لكن تعذر إكمال حفظ ملف البيانات. " +
           friendlyError(error),
           "#ff8585"
         );
       } else {
-        showMessage(friendlyError(error), "#ff8585");
+        showMessage(
+          friendlyError(error),
+          "#ff8585"
+        );
       }
 
     } finally {
@@ -960,6 +1525,7 @@
     }
 
     loginBtn.disabled = true;
+
     showMessage("جارٍ تسجيل الدخول...");
 
     try {
@@ -972,14 +1538,57 @@
       await ensureUserProfile(result.user);
 
       showMessage("تم تسجيل الدخول بنجاح!");
+
       passwordInput.value = "";
 
     } catch (error) {
       console.error("Login error:", error);
-      showMessage(friendlyError(error), "#ff8585");
+
+      showMessage(
+        friendlyError(error),
+        "#ff8585"
+      );
 
     } finally {
       loginBtn.disabled = false;
+    }
+  });
+
+  // استعادة كلمة المرور
+
+  resetPasswordBtn.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+
+    if (!email) {
+      showMessage(
+        "اكتب بريدك الإلكتروني أولاً.",
+        "#ff8585"
+      );
+      emailInput.focus();
+      return;
+    }
+
+    resetPasswordBtn.disabled = true;
+
+    showMessage("جارٍ إرسال رابط استعادة كلمة المرور...");
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+
+      showMessage(
+        "تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني."
+      );
+
+    } catch (error) {
+      console.error("Password reset error:", error);
+
+      showMessage(
+        friendlyError(error),
+        "#ff8585"
+      );
+
+    } finally {
+      resetPasswordBtn.disabled = false;
     }
   });
 
@@ -990,6 +1599,7 @@
 
     try {
       await signOut(auth);
+
       showMessage("تم تسجيل الخروج بنجاح.");
 
       authorForm.style.display = "none";
@@ -997,16 +1607,22 @@
 
     } catch (error) {
       console.error("Logout error:", error);
-      showMessage(friendlyError(error), "#ff8585");
+
+      showMessage(
+        friendlyError(error),
+        "#ff8585"
+      );
 
     } finally {
       logoutBtn.disabled = false;
     }
   });
 
-  // متابعة حالة تسجيل الدخول
+  // متابعة حالة تسجيل الدخول وتحديث دور المستخدم
 
-  onAuthStateChanged(auth, user => {
+  onAuthStateChanged(auth, async user => {
+    stopUserListener();
+
     if (user) {
       accountForm.style.display = "none";
       accountStatus.style.display = "block";
@@ -1014,31 +1630,67 @@
       userName.textContent =
         user.displayName || "مستخدم MOGEN";
 
-      userEmail.textContent = user.email || "";
+      userEmail.textContent =
+        user.email || "";
 
-      authorName.value = user.displayName || "";
-      authorEmail.value = user.email || "";
+      authorName.value =
+        user.displayName || "";
+
+      authorEmail.value =
+        user.email || "";
+
+      userRole.textContent = "جارٍ تحميل الدور...";
+
+      try {
+        await ensureUserProfile(user);
+
+        // يبدأ الاستماع المباشر إلى مستند المستخدم.
+        // عند قبول المؤلف وتغيير role في Firestore
+        // يتغير النص تلقائياً دون الحاجة لتسجيل الخروج.
+
+        if (auth.currentUser && auth.currentUser.uid === user.uid) {
+          listenToUserProfile(user);
+        }
+
+      } catch (error) {
+        console.error("Profile initialization error:", error);
+
+        userRole.textContent = "تعذر تحميل الدور";
+
+        roleNote.textContent =
+          friendlyError(error);
+      }
 
     } else {
       accountForm.style.display = "block";
       accountStatus.style.display = "none";
 
+      userRole.textContent = "جارٍ التحميل...";
+
       authorForm.style.display = "none";
+
+      authorName.value = "";
+      authorEmail.value = "";
+      authorBio.value = "";
+
+      authorMessage.textContent = "";
+
       submitAuthorBtn.disabled = false;
+      authorBtn.textContent = "انضم كمؤلف";
     }
   });
 
-  // رسالة الاتصال
+  // رسالة اتصال Firebase
 
-  const status = document.createElement("p");
+  const connectionStatus = document.createElement("p");
 
-  status.textContent =
-    "MOGEN Books متصل بخدمات Firebase";
+  connectionStatus.textContent =
+    "MOGEN Books | Connected Services";
 
-  status.style.cssText =
+  connectionStatus.style.cssText =
     "text-align:center;color:#78aaff;padding:10px;font-size:13px";
 
-  document.querySelector("footer").appendChild(status);
+  document.querySelector("footer").appendChild(connectionStatus);
 
 </script>
 
