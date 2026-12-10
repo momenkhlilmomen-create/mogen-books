@@ -25,7 +25,7 @@
       line-height:1.8;
     }
     a{text-decoration:none;color:inherit}
-    button,input{font:inherit}
+    button,input,textarea{font:inherit}
     button{cursor:pointer}
     .container{width:min(1120px,92%);margin:auto}
 
@@ -205,6 +205,41 @@
     }
     .author-box h2{font-size:27px;margin-bottom:8px}
     .author-box p{color:var(--muted);max-width:580px}
+
+    .author-form{
+      display:none;
+      margin-top:20px;
+      padding:22px;
+      background:#0b1425;
+      border:1px solid var(--border);
+      border-radius:14px;
+    }
+    .author-form h3{margin-bottom:8px}
+    .author-form label{
+      display:block;
+      margin-top:12px;
+    }
+    .author-form input,
+    .author-form textarea{
+      display:block;
+      width:100%;
+      padding:12px;
+      margin-top:7px;
+      border:1px solid var(--border);
+      border-radius:9px;
+      background:var(--bg);
+      color:white;
+      outline:none;
+    }
+    .author-form textarea{
+      min-height:120px;
+      resize:vertical;
+    }
+    .author-form input:focus,
+    .author-form textarea:focus{
+      border-color:var(--blue);
+    }
+    .author-form button{margin-top:16px}
 
     .account-box{
       display:block;
@@ -420,6 +455,30 @@
 
       <button class="btn" id="authorBtn">انضم كمؤلف</button>
     </div>
+
+    <div class="author-form" id="authorForm">
+      <h3>طلب الانضمام كمؤلف</h3>
+      <p class="muted">
+        أخبرنا عن نفسك وعن الكتب التي ترغب في نشرها.
+      </p>
+
+      <label for="authorName">اسم المؤلف</label>
+      <input id="authorName" type="text"
+        maxlength="100" placeholder="اسمك">
+
+      <label for="authorEmail">البريد الإلكتروني</label>
+      <input id="authorEmail" type="email" readonly>
+
+      <label for="authorBio">نبذة عنك</label>
+      <textarea id="authorBio" maxlength="1000"
+        placeholder="اكتب نبذة عن نفسك وخبرتك ونوع الكتب التي تريد نشرها..."></textarea>
+
+      <button class="btn" id="submitAuthorBtn" type="button">
+        إرسال طلب الانضمام
+      </button>
+
+      <p class="account-message" id="authorMessage"></p>
+    </div>
   </section>
 
   <section class="section container" id="account">
@@ -540,11 +599,6 @@
       alert("هذه نسخة تجريبية. نظام تفاصيل الكتب والشراء سيضاف لاحقاً.");
     });
   });
-
-  document.getElementById("authorBtn").addEventListener("click", () => {
-    document.getElementById("account")
-      .scrollIntoView({ behavior: "smooth" });
-  });
 </script>
 
 <script type="module">
@@ -570,8 +624,6 @@
     serverTimestamp
   } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-  // إعدادات مشروع MOGEN Books
-
   const firebaseConfig = {
     apiKey: "AIzaSyDyx3HsOPRKHT0ZgyMim85NR8HfK8Y4NJY",
     authDomain: "mogen-books.firebaseapp.com",
@@ -587,8 +639,6 @@
 
   window.mogenAuth = auth;
   window.mogenDB = db;
-
-  // عناصر الحساب
 
   const nameInput = document.getElementById("accountName");
   const emailInput = document.getElementById("accountEmail");
@@ -634,25 +684,18 @@
         "تم رفض الوصول إلى قاعدة البيانات. تحقق من قواعد Firestore."
     };
 
-    return errors[error.code] ||
-      "حدث خطأ. حاول مرة أخرى.";
+    return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
   }
 
   // إنشاء ملف المستخدم في Firestore
 
   async function ensureUserProfile(user) {
-
     const userRef = doc(db, "users", user.uid);
-
     const userSnapshot = await getDoc(userRef);
-
-    // إذا كان الملف موجوداً فلا ننشئ ملفاً آخر
 
     if (userSnapshot.exists()) {
       return;
     }
-
-    // الحسابات الجديدة تبدأ بدور قارئ
 
     await setDoc(userRef, {
       name: user.displayName || "",
@@ -662,10 +705,189 @@
     });
   }
 
+  // عناصر نموذج طلب المؤلف
+
+  const authorBtn = document.getElementById("authorBtn");
+  const authorForm = document.getElementById("authorForm");
+  const authorName = document.getElementById("authorName");
+  const authorEmail = document.getElementById("authorEmail");
+  const authorBio = document.getElementById("authorBio");
+  const submitAuthorBtn = document.getElementById("submitAuthorBtn");
+  const authorMessage = document.getElementById("authorMessage");
+
+  // فتح نموذج المؤلف
+
+  authorBtn.addEventListener("click", async () => {
+    authorForm.style.display = "block";
+
+    authorForm.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest"
+    });
+
+    const user = auth.currentUser;
+
+    if (!user) {
+      authorMessage.textContent =
+        "سجّل الدخول أولاً حتى تتمكن من تقديم طلب مؤلف.";
+      authorMessage.style.color = "#ff8585";
+
+      document.getElementById("account").scrollIntoView({
+        behavior: "smooth"
+      });
+
+      return;
+    }
+
+    authorName.value = user.displayName || "";
+    authorEmail.value = user.email || "";
+    authorMessage.textContent = "جارٍ التحقق من طلبك السابق...";
+    submitAuthorBtn.disabled = true;
+
+    try {
+      const existing = await getDoc(
+        doc(db, "authorApplications", user.uid)
+      );
+
+      if (existing.exists()) {
+        const data = existing.data();
+
+        if (data.status === "pending") {
+          authorMessage.textContent =
+            "طلبك موجود بالفعل وحالته: قيد المراجعة.";
+        } else {
+          authorMessage.textContent =
+            "لديك طلب سابق. تواصل مع إدارة المنصة لمعرفة حالته.";
+        }
+
+        return;
+      }
+
+      authorMessage.textContent =
+        "يمكنك الآن تعبئة الطلب وإرساله.";
+
+    } catch (error) {
+      console.error("Checking author application:", error);
+      authorMessage.textContent =
+        "تعذر التحقق من الطلب السابق. حاول مرة أخرى.";
+    } finally {
+      const currentUser = auth.currentUser;
+
+      if (currentUser) {
+        try {
+          const check = await getDoc(
+            doc(db, "authorApplications", currentUser.uid)
+          );
+          submitAuthorBtn.disabled = check.exists();
+        } catch (error) {
+          submitAuthorBtn.disabled = true;
+        }
+      }
+    }
+  });
+
+  // إرسال طلب المؤلف
+
+  submitAuthorBtn.addEventListener("click", async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      authorMessage.textContent = "يجب تسجيل الدخول أولاً.";
+      authorMessage.style.color = "#ff8585";
+      return;
+    }
+
+    const name = authorName.value.trim();
+    const bio = authorBio.value.trim();
+
+    if (!name || !bio) {
+      authorMessage.textContent = "يرجى ملء الاسم والنبذة.";
+      authorMessage.style.color = "#ff8585";
+      return;
+    }
+
+    if (name.length > 100) {
+      authorMessage.textContent = "الاسم طويل جداً.";
+      authorMessage.style.color = "#ff8585";
+      return;
+    }
+
+    if (bio.length < 20) {
+      authorMessage.textContent =
+        "اكتب نبذة لا تقل عن 20 حرفاً.";
+      authorMessage.style.color = "#ff8585";
+      return;
+    }
+
+    if (bio.length > 1000) {
+      authorMessage.textContent = "النبذة طويلة جداً.";
+      authorMessage.style.color = "#ff8585";
+      return;
+    }
+
+    submitAuthorBtn.disabled = true;
+    authorMessage.textContent = "جارٍ إرسال طلبك...";
+    authorMessage.style.color = "#78aaff";
+
+    try {
+      const applicationRef = doc(
+        db,
+        "authorApplications",
+        user.uid
+      );
+
+      const existing = await getDoc(applicationRef);
+
+      if (existing.exists()) {
+        authorMessage.textContent =
+          "لديك طلب سابق بالفعل.";
+        return;
+      }
+
+      await setDoc(applicationRef, {
+        name: name,
+        email: user.email || "",
+        bio: bio,
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
+
+      authorMessage.textContent =
+        "تم إرسال طلبك بنجاح! طلبك الآن قيد المراجعة.";
+
+      authorMessage.style.color = "#78aaff";
+      authorBio.value = "";
+
+    } catch (error) {
+      console.error("Author application error:", error);
+
+      authorMessage.textContent =
+        friendlyError(error);
+
+      authorMessage.style.color = "#ff8585";
+
+    } finally {
+      submitAuthorBtn.disabled = false;
+
+      if (auth.currentUser) {
+        try {
+          const check = await getDoc(
+            doc(db, "authorApplications", auth.currentUser.uid)
+          );
+
+          if (check.exists()) {
+            submitAuthorBtn.disabled = true;
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      }
+    }
+  });
+
   // إنشاء حساب جديد
 
   registerBtn.addEventListener("click", async () => {
-
     const name = nameInput.value.trim();
     const email = emailInput.value.trim();
     const password = passwordInput.value;
@@ -687,7 +909,6 @@
     showMessage("جارٍ إنشاء الحساب...");
 
     try {
-
       const result = await createUserWithEmailAndPassword(
         auth,
         email,
@@ -707,7 +928,6 @@
       passwordInput.value = "";
 
     } catch (error) {
-
       console.error("Registration error:", error);
 
       if (auth.currentUser) {
@@ -728,7 +948,6 @@
   // تسجيل الدخول
 
   loginBtn.addEventListener("click", async () => {
-
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
@@ -744,7 +963,6 @@
     showMessage("جارٍ تسجيل الدخول...");
 
     try {
-
       const result = await signInWithEmailAndPassword(
         auth,
         email,
@@ -754,11 +972,9 @@
       await ensureUserProfile(result.user);
 
       showMessage("تم تسجيل الدخول بنجاح!");
-
       passwordInput.value = "";
 
     } catch (error) {
-
       console.error("Login error:", error);
       showMessage(friendlyError(error), "#ff8585");
 
@@ -770,17 +986,16 @@
   // تسجيل الخروج
 
   logoutBtn.addEventListener("click", async () => {
-
     logoutBtn.disabled = true;
 
     try {
-
       await signOut(auth);
-
       showMessage("تم تسجيل الخروج بنجاح.");
 
-    } catch (error) {
+      authorForm.style.display = "none";
+      authorMessage.textContent = "";
 
+    } catch (error) {
       console.error("Logout error:", error);
       showMessage(friendlyError(error), "#ff8585");
 
@@ -792,9 +1007,7 @@
   // متابعة حالة تسجيل الدخول
 
   onAuthStateChanged(auth, user => {
-
     if (user) {
-
       accountForm.style.display = "none";
       accountStatus.style.display = "block";
 
@@ -803,20 +1016,24 @@
 
       userEmail.textContent = user.email || "";
 
-    } else {
+      authorName.value = user.displayName || "";
+      authorEmail.value = user.email || "";
 
+    } else {
       accountForm.style.display = "block";
       accountStatus.style.display = "none";
 
+      authorForm.style.display = "none";
+      submitAuthorBtn.disabled = false;
     }
-
   });
 
   // رسالة الاتصال
 
   const status = document.createElement("p");
 
-  status.textContent = "MOGEN Books متصل بخدمات Firebase";
+  status.textContent =
+    "MOGEN Books متصل بخدمات Firebase";
 
   status.style.cssText =
     "text-align:center;color:#78aaff;padding:10px;font-size:13px";
