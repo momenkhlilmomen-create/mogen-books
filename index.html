@@ -291,7 +291,40 @@
 
   document.getElementById('searchInput').addEventListener('input',searchBooks);
 </script>
+<script type="module">
+  import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
+  import { getAuth }
+  from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+  import { getFirestore }
+  from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDyx3HsOPRKHT0ZgyMim85NR8HfK8Y4NJY",
+    authDomain: "mogen-books.firebaseapp.com",
+    projectId: "mogen-books",
+    storageBucket: "mogen-books.firebasestorage.app",
+    messagingSenderId: "596824927677",
+    appId: "1:596824927677:web:baace2ab89d66c87eaf6d4"
+  };
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    window.mogenAuth = getAuth(app);
+    window.mogenDB = getFirestore(app);
+
+    const status = document.createElement("p");
+    status.textContent = "MOGEN Books متصل بخدمات Firebase";
+    status.style.cssText =
+      "text-align:center;color:#78aaff;padding:10px;font-size:13px";
+
+    document.querySelector("footer").appendChild(status);
+  } catch (error) {
+    console.error("Firebase error:", error);
+  }
+</script>
 </body>
 </html>
 
