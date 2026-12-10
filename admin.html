@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>MOGEN Books | لوحة الإدارة</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #080d18;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 22px;
+      background: #101a2b;
+      border-bottom: 1px solid #243653;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 23px;
+      font-weight: bold;
+      color: #48a8ff;
+    }
+
+    .logo span {
+      color: white;
+    }
+
+    main {
+      width: min(950px, 94%);
+      margin: 35px auto;
+    }
+
+    .panel {
+      background: #101a2b;
+      border: 1px solid #263b5b;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    p {
+      color: #b9c7d9;
+      line-height: 1.8;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 9px 0;
+      background: #080d18;
+      color: white;
+      border: 1px solid #344b6b;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+
+    button {
+      border: 0;
+      padding: 12px 19px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 5px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: #1685ee;
+      color: white;
+    }
+
+    .approve {
+      background: #168b58;
+      color: white;
+    }
+
+    .reject {
+      background: #b83d4c;
+      color: white;
+    }
+
+    .secondary {
+      background: #263b5b;
+      color: white;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .request {
+      background: #0a1322;
+      border: 1px solid #2b405f;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 15px;
+    }
+
+    .request h3 {
+      margin-top: 0;
+      color: #55b2ff;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 11px;
+      background: #55421b;
+      color: #ffd36a;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      background: #49232b;
+      color: #ffb8c0;
+    }
+
+    .success {
+      background: #123d30;
+      color: #a8f2d0;
+    }
+
+    .muted {
+      color: #93a5bd;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #778ba6;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">MOGEN <span>Books</span></div>
+  <button id="logoutBtn" class="secondary hidden">
+    تسجيل الخروج
+  </button>
+</header>
+
+<main>
+
+  <section id="loginPanel" class="panel">
+    <h1>لوحة الإدارة</h1>
+    <p>سجّل الدخول باستخدام حساب إدارة معتمد.</p>
+
+    <form id="loginForm">
+      <input
+        id="email"
+        type="email"
+        placeholder="البريد الإلكتروني"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="كلمة المرور"
+        required
+      >
+
+      <button class="primary" type="submit">
+        تسجيل الدخول
+      </button>
+    </form>
+
+    <div id="loginMessage"></div>
+  </section>
+
+  <section id="adminPanel" class="hidden">
+
+    <div class="panel">
+      <h1>مرحباً بك في الإدارة</h1>
+      <p id="adminEmail"></p>
+
+      <h2>طلبات المؤلفين</h2>
+      <p>راجع الطلبات واختر قبولها أو رفضها.</p>
+
+      <button id="refreshBtn" class="primary">
+        تحديث الطلبات
+      </button>
+
+      <div id="requests"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  MOGEN Books © 2026
+  <br>
+  Think Beyond. Create More.
+</footer>
+
+<script type="module">
+
+  import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    query,
+    orderBy,
+    doc,
+    writeBatch,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDyx3HsOPRKHT0ZgyMim85NR8HfK8Y4NJY",
+    authDomain: "mogen-books.firebaseapp.com",
+    projectId: "mogen-books",
+    storageBucket: "mogen-books.firebasestorage.app",
+    messagingSenderId: "596824927677",
+    appId: "1:596824927677:web:baace2ab89d66c87eaf6d4"
+  };
+
+  const ADMIN_UIDS = [
+    "xVosbokzLKXGDJXvYye1KLxrpx83",
+    "OS5myrJciJNHGgBptQHFtsLZCKA2"
+  ];
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const loginPanel = document.getElementById("loginPanel");
+  const adminPanel = document.getElementById("adminPanel");
+  const loginForm = document.getElementById("loginForm");
+  const loginMessage = document.getElementById("loginMessage");
+  const requestsContainer = document.getElementById("requests");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  function showMessage(element, message, type) {
+    element.className = "message " + type;
+    element.textContent = message;
+  }
+
+  function clearMessage(element) {
+    element.textContent = "";
+    element.className = "";
+  }
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    clearMessage(loginMessage);
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      showMessage(
+        loginMessage,
+        "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",
+        "error"
+      );
+    }
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+
+    if (!user) {
+      loginPanel.classList.remove("hidden");
+      adminPanel.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      return;
+    }
+
+    if (!ADMIN_UIDS.includes(user.uid)) {
+      await signOut(auth);
+
+      showMessage(
+        loginMessage,
+        "هذا الحساب غير مصرح له بدخول لوحة الإدارة.",
+        "error"
+      );
+
+      return;
+    }
+
+    loginPanel.classList.add("hidden");
+    adminPanel.classList.remove("hidden");
+    logoutBtn.classList.remove("hidden");
+
+    document.getElementById("adminEmail").textContent =
+      "الحساب: " + user.email;
+
+    await loadRequests();
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  document.getElementById("refreshBtn")
+    .addEventListener("click", loadRequests);
+
+  async function loadRequests() {
+
+    requestsContainer.textContent = "جارٍ تحميل الطلبات...";
+
+    try {
+
+      const requestsQuery = query(
+        collection(db, "authorApplications"),
+        orderBy("createdAt", "desc")
+      );
+
+      const snapshot = await getDocs(requestsQuery);
+
+      requestsContainer.replaceChildren();
+
+      if (snapshot.empty) {
+        requestsContainer.textContent = "لا توجد طلبات حالياً.";
+        return;
+      }
+
+      snapshot.forEach((item) => {
+
+        const data = item.data();
+
+        const card = document.createElement("div");
+        card.className = "request";
+
+        const title = document.createElement("h3");
+        title.textContent = data.name || "مؤلف بدون اسم";
+
+        const email = document.createElement("p");
+        email.textContent = "البريد: " + (data.email || "");
+
+        const bio = document.createElement("p");
+        bio.textContent = "النبذة: " + (data.bio || "");
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent =
+          data.status === "pending" ? "قيد المراجعة" :
+          data.status === "approved" ? "مقبول" :
+          data.status === "rejected" ? "مرفوض" :
+          data.status;
+
+        card.append(title, email, bio, status);
+
+        if (data.status === "pending") {
+
+          const approveBtn = document.createElement("button");
+          approveBtn.className = "approve";
+          approveBtn.textContent = "قبول الطلب";
+
+          const rejectBtn = document.createElement("button");
+          rejectBtn.className = "reject";
+          rejectBtn.textContent = "رفض الطلب";
+
+          approveBtn.addEventListener("click", () => {
+            reviewRequest(item.id, "approved", approveBtn, rejectBtn);
+          });
+
+          rejectBtn.addEventListener("click", () => {
+            reviewRequest(item.id, "rejected", rejectBtn, approveBtn);
+          });
+
+          card.append(approveBtn, rejectBtn);
+        }
+
+        requestsContainer.appendChild(card);
+
+      });
+
+    } catch (error) {
+
+      requestsContainer.textContent =
+        "تعذر تحميل الطلبات. تحقق من اتصال الإنترنت وصلاحيات Firestore.";
+
+      console.error(error);
+    }
+  }
+
+  async function reviewRequest(userId, decision, clickedBtn, otherBtn) {
+
+    const user = auth.currentUser;
+
+    if (!user || !ADMIN_UIDS.includes(user.uid)) {
+      alert("غير مصرح لك بتنفيذ هذا الإجراء.");
+      return;
+    }
+
+    const confirmed = confirm(
+      decision === "approved"
+        ? "هل تريد قبول هذا المؤلف؟"
+        : "هل تريد رفض هذا الطلب؟"
+    );
+
+    if (!confirmed) return;
+
+    clickedBtn.disabled = true;
+    otherBtn.disabled = true;
+
+    try {
+
+      const batch = writeBatch(db);
+
+      const applicationRef = doc(
+        db,
+        "authorApplications",
+        userId
+      );
+
+      const userRef = doc(
+        db,
+        "users",
+        userId
+      );
+
+      if (decision === "approved") {
+
+        batch.update(userRef, {
+          role: "author"
+        });
+
+      }
+
+      batch.update(applicationRef, {
+        status: decision,
+        reviewedAt: serverTimestamp(),
+        reviewedBy: user.uid
+      });
+
+      await batch.commit();
+
+      alert(
+        decision === "approved"
+          ? "تم قبول المؤلف بنجاح."
+          : "تم رفض الطلب بنجاح."
+      );
+
+      await loadRequests();
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert(
+        "تعذر تنفيذ القرار. تأكد من وجود مستند المستخدم وأن قواعد Firestore منشورة."
+      );
+
+      clickedBtn.disabled = false;
+      otherBtn.disabled = false;
+    }
+  }
+
+</script>
+
+</body>
+</html>
