@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>لوحة المؤلف | MOGEN Books</title>
+<style>
+:root{
+  --bg:#080d18;--panel:#111a2b;--panel2:#0d1525;
+  --blue:#3478f6;--blue2:#78aaff;--text:#eaf0ff;
+  --muted:#9aa8c0;--border:#25324a;--green:#48d6a0;
+  --red:#ff8585;--orange:#ffc36b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.container{width:min(1100px,92%);margin:auto}
+header{background:#080d18ee;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:23px;font-weight:900}
+.logo span{color:var(--blue2)}
+.btn{border:0;border-radius:10px;background:var(--blue);color:white;padding:10px 17px;font-weight:bold;display:inline-block}
+.btn:hover{background:#2264dd}
+.btn.secondary{background:#263650}
+.btn.danger{background:#873d4b}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero{padding:38px 0 25px}
+.hero h1{font-size:30px;margin-bottom:5px}
+.hero p,.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.stat,.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:20px}
+.stat strong{display:block;font-size:25px;color:var(--blue2)}
+.stat span{color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin:20px 0 45px}
+.panel h2{font-size:20px;margin-bottom:15px}
+label{display:block;margin:13px 0 5px;font-size:14px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px;color:var(--text);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{min-height:110px;resize:vertical}
+.help{font-size:12px;color:var(--muted);margin-top:5px}
+.notice{padding:12px 14px;border-radius:10px;background:#142747;border:1px solid #31528a;color:#c9dcff;margin:12px 0;font-size:13px}
+.message{margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+.cover-preview{height:180px;border:1px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);overflow:hidden;margin-top:10px;background:var(--panel2)}
+.cover-preview img{width:100%;height:100%;object-fit:contain}
+.book-row{padding:14px 0;border-bottom:1px solid var(--border)}
+.book-row:last-child{border:0}
+.book-row h3{font-size:16px}
+.status{display:inline-block;padding:3px 9px;border-radius:20px;background:#263650;color:#dce8ff;font-size:12px;margin-top:5px}
+.status.pending{background:#49391e;color:#ffda9c}
+.status.approved{background:#123c32;color:#9cf0d0}
+.status.rejected{background:#49252c;color:#ffb3bd}
+.empty{color:var(--muted);text-align:center;padding:25px 5px}
+.hidden{display:none!important}
+footer{border-top:1px solid var(--border);padding:25px 0;color:var(--muted);font-size:13px}
+@media(max-width:750px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .layout{grid-template-columns:1fr}
+ .hero h1{font-size:25px}
+ .nav{min-height:65px}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="container nav">
+  <a class="logo" href="index.html">MOGEN <span>Books</span></a>
+  <a class="btn secondary" href="index.html">العودة للمتجر</a>
+ </div>
+</header>
+
+<main class="container">
+ <section class="hero">
+  <h1>لوحة المؤلف</h1>
+  <p>أدر كتبك وتابع حالة مراجعتها من مكان واحد.</p>
+ </section>
+
+ <div id="loading" class="notice">جارٍ التحقق من حسابك...</div>
+
+ <section id="dashboard" class="hidden">
+  <div class="notice" id="welcome"></div>
+
+  <div class="grid">
+   <div class="stat">
+    <strong id="totalBooks">0</strong>
+    <span>إجمالي كتبك</span>
+   </div>
+   <div class="stat">
+    <strong id="pendingBooks">0</strong>
+    <span>قيد المراجعة</span>
+   </div>
+   <div class="stat">
+    <strong id="approvedBooks">0</strong>
+    <span>كتب مقبولة</span>
+   </div>
+  </div>
+
+  <div class="layout">
+   <section class="panel">
+    <h2>إضافة كتاب جديد</h2>
+    <p class="muted">أدخل معلومات الكتاب بدقة قبل إرساله للمراجعة.</p>
+
+    <form id="bookForm">
+     <label for="title">عنوان الكتاب</label>
+     <input id="title" maxlength="120" required placeholder="مثال: احتراف صناعة المحتوى">
+
+     <label for="category">التصنيف</label>
+     <select id="category" required>
+      <option value="">اختر التصنيف</option>
+      <option>تطوير الذات</option>
+      <option>الأعمال والمال</option>
+      <option>التقنية</option>
+      <option>التعليم</option>
+      <option>الأدب والروايات</option>
+      <option>التاريخ</option>
+      <option>العلوم</option>
+      <option>أخرى</option>
+     </select>
+
+     <label for="description">وصف الكتاب</label>
+     <textarea id="description" maxlength="2500" required placeholder="اكتب وصفاً واضحاً يساعد القارئ على معرفة محتوى الكتاب."></textarea>
+
+     <label for="price">السعر بالدولار</label>
+     <input id="price" type="number" min="0.5" max="500" step="0.01" required placeholder="مثال: 4.99">
+
+     <label for="cover">صورة الغلاف</label>
+     <input id="cover" type="file" accept="image/png,image/jpeg,image/webp">
+     <p class="help">المعاينة هنا محلية فقط؛ لم يتم رفع الصورة إلى الخادم.</p>
+     <div class="cover-preview" id="coverPreview">ستظهر معاينة الغلاف هنا</div>
+
+     <div class="notice">
+      رفع ملفات PDF ونشرها للقراء غير متاح بعد. نحتاج أولاً إلى إعداد خدمة تخزين آمنة وقواعد صلاحياتها.
+     </div>
+
+     <button class="btn" id="submitBook" type="submit">حفظ بيانات الكتاب للمراجعة</button>
+     <p class="message" id="formMessage"></p>
+    </form>
+   </section>
+
+   <section class="panel">
+    <h2>كتبي</h2>
+    <p class="muted">الكتب التي أضفتها إلى حسابك.</p>
+    <div id="myBooks" class="empty">جارٍ تحميل الكتب...</div>
+   </section>
+  </div>
+ </section>
+
+ <section id="denied" class="panel hidden">
+  <h2>لا يمكن فتح لوحة المؤلف</h2>
+  <p id="deniedMessage" class="muted">يجب تسجيل الدخول بحساب مؤلف معتمد.</p>
+  <br>
+  <a class="btn" href="index.html#account">الذهاب إلى تسجيل الدخول</a>
+ </section>
+</main>
+
+<footer>
+ <div class="container">© 2026 MOGEN Books · Think Beyond. Create More.</div>
+</footer>
+
+<script type="module">
+import {initializeApp}
+ from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {getAuth,onAuthStateChanged}
+ from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {
+ getFirestore,doc,getDoc,collection,query,where,
+ onSnapshot,addDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDyx3HsOPRKHT0ZgyMim85NR8HfK8Y4NJY",
+ authDomain:"mogen-books.firebaseapp.com",
+ projectId:"mogen-books",
+ storageBucket:"mogen-books.firebasestorage.app",
+ messagingSenderId:"596824927677",
+ appId:"1:596824927677:web:baace2ab89d66c87eaf6d4"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let unsubscribeBooks=null;
+let selectedCover=null;
+
+function showDenied(message){
+ $("loading").classList.add("hidden");
+ $("dashboard").classList.add("hidden");
+ $("denied").classList.remove("hidden");
+ $("deniedMessage").textContent=message;
+}
+
+function statusName(status){
+ const names={
+  pending:"قيد المراجعة",
+  approved:"مقبول",
+  rejected:"مرفوض",
+  draft:"مسودة"
+ };
+ return names[status]||"غير محدد";
+}
+
+function renderBooks(snapshot){
+ const books=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+ $("totalBooks").textContent=books.length;
+ $("pendingBooks").textContent=books.filter(b=>b.status==="pending").length;
+ $("approvedBooks").textContent=books.filter(b=>b.status==="approved").length;
+
+ if(!books.length){
+  $("myBooks").className="empty";
+  $("myBooks").textContent="لم تضف أي كتاب بعد.";
+  return;
+ }
+
+ $("myBooks").className="";
+ $("myBooks").innerHTML="";
+ books.forEach(book=>{
+  const row=document.createElement("div");
+  row.className="book-row";
+  const title=document.createElement("h3");
+  title.textContent=book.title||"كتاب بلا عنوان";
+  const category=document.createElement("p");
+  category.className="muted";
+  category.textContent=(book.category||"")+
+   " · "+(Number(book.price||0).toFixed(2))+" $";
+  const state=document.createElement("span");
+  state.className="status "+(book.status||"");
+  state.textContent=statusName(book.status);
+  row.append(title,category,state);
+  $("myBooks").appendChild(row);
+ });
+}
+
+async function startAuthorDashboard(user){
+ currentUser=user;
+ const profileRef=doc(db,"users",user.uid);
+ const profileSnap=await getDoc(profileRef);
+
+ if(!profileSnap.exists()){
+  showDenied("لم نعثر على ملف حسابك في قاعدة البيانات.");
+  return;
+ }
+
+ const profile=profileSnap.data();
+ if(profile.role!=="author" && profile.role!=="admin" &&
+    profile.role!=="مؤلف" && profile.role!=="مدير المنصة"){
+  showDenied("هذا الحساب ليس حساب مؤلف معتمداً.");
+  return;
+ }
+
+ $("loading").classList.add("hidden");
+ $("denied").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("welcome").textContent="مرحباً "+(profile.name||user.displayName||"بك")+"، أنت مسجل كمؤلف.";
+
+ const booksQuery=query(
+  collection(db,"books"),
+  where("authorId","==",user.uid)
+ );
+
+ if(unsubscribeBooks) unsubscribeBooks();
+ unsubscribeBooks=onSnapshot(booksQuery,renderBooks,error=>{
+  console.error(error);
+  $("myBooks").textContent="تعذر تحميل الكتب. تحقق من قواعد Firestore.";
+ });
+}
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  showDenied("سجّل الدخول أولاً باستخدام حساب المؤلف.");
+  return;
+ }
+ try{
+  await startAuthorDashboard(user);
+ }catch(error){
+  console.error(error);
+  showDenied("تعذر التحقق من صلاحيات الحساب. راجع اتصال الإنترنت وقواعد Firestore.");
+ }
+});
+
+$("cover").addEventListener("change",event=>{
+ const file=event.target.files[0];
+ selectedCover=null;
+ if(!file){
+  $("coverPreview").textContent="ستظهر معاينة الغلاف هنا";
+  return;
+ }
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  event.target.value="";
+  $("formMessage").textContent="اختر صورة PNG أو JPG أو WEBP.";
+  return;
+ }
+ if(file.size>3*1024*1024){
+  event.target.value="";
+  $("formMessage").textContent="حجم صورة الغلاف يجب ألا يتجاوز 3 ميجابايت.";
+  return;
+ }
+ selectedCover=file;
+ const url=URL.createObjectURL(file);
+ $("coverPreview").innerHTML="";
+ const image=document.createElement("img");
+ image.src=url;
+ image.alt="معاينة الغلاف";
+ $("coverPreview").appendChild(image);
+});
+
+$("bookForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!currentUser){
+  $("formMessage").textContent="سجّل الدخول أولاً.";
+  return;
+ }
+
+ const title=$("title").value.trim();
+ const category=$("category").value;
+ const description=$("description").value.trim();
+ const price=Number($("price").value);
+
+ if(title.length<3 || description.length<20 ||
+    !category || !Number.isFinite(price) || price<0.5 || price>500){
+  $("formMessage").textContent="راجع العنوان والوصف والتصنيف والسعر.";
+  return;
+ }
+
+ $("submitBook").disabled=true;
+ $("formMessage").textContent="جارٍ حفظ بيانات الكتاب...";
+
+ try{
+  await addDoc(collection(db,"books"),{
+   title,
+   category,
+   description,
+   price,
+   authorId:currentUser.uid,
+   authorEmail:currentUser.email||"",
+   authorName:currentUser.displayName||"",
+   status:"pending",
+   coverName:selectedCover?selectedCover.name:"",
+   coverUploaded:false,
+   pdfUploaded:false,
+   createdAt:serverTimestamp()
+  });
+
+  $("formMessage").textContent=
+   "تم حفظ بيانات الكتاب وإرساله للمراجعة. لم يتم رفع الغلاف أو ملف PDF بعد.";
+  $("bookForm").reset();
+  selectedCover=null;
+  $("coverPreview").textContent="ستظهر معاينة الغلاف هنا";
+ }catch(error){
+  console.error(error);
+  $("formMessage").textContent=
+   error.code==="permission-denied"
+   ? "رفضت قواعد Firestore حفظ الكتاب. نحتاج إضافة قواعد آمنة لمجموعة books قبل تشغيل الحفظ."
+   : "تعذر حفظ الكتاب. تحقق من الإنترنت ثم حاول مجدداً.";
+ }finally{
+  $("submitBook").disabled=false;
+ }
+});
+</script>
+</body>
+</html>
