@@ -241,6 +241,35 @@
       <button class="btn" onclick="authorMessage()">انضم كمؤلف</button>
     </div>
   </section>
+  <section class="section container" id="account">
+  <div class="author-box" style="display:block;max-width:520px;margin:auto">
+    <h2 style="margin-bottom:15px">حسابك في MOGEN Books</h2>
+
+    <p class="muted" style="margin-bottom:20px">
+      أنشئ حساباً جديداً أو سجّل الدخول لمتابعة رحلتك معنا.
+    </p>
+
+    <label for="accountName">الاسم</label>
+    <input id="accountName" type="text" placeholder="اسمك"
+      autocomplete="name"
+      style="display:block;width:100%;padding:12px;margin:7px 0 15px;border-radius:9px;border:1px solid #25324a;background:#080d18;color:white">
+
+    <label for="accountEmail">البريد الإلكتروني</label>
+    <input id="accountEmail" type="email" placeholder="example@email.com"
+      autocomplete="email"
+      style="display:block;width:100%;padding:12px;margin:7px 0 15px;border-radius:9px;border:1px solid #25324a;background:#080d18;color:white">
+
+    <label for="accountPassword">كلمة المرور</label>
+    <input id="accountPassword" type="password" placeholder="كلمة المرور"
+      autocomplete="new-password"
+      style="display:block;width:100%;padding:12px;margin:7px 0 18px;border-radius:9px;border:1px solid #25324a;background:#080d18;color:white">
+
+    <button class="btn" type="button" id="registerBtn">إنشاء حساب</button>
+    <button class="btn" type="button" id="loginBtn">تسجيل الدخول</button>
+
+    <p id="accountMessage" style="margin-top:15px;color:#78aaff"></p>
+  </div>
+  </section>
 </main>
 
 <footer>
