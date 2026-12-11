@@ -8,9 +8,7 @@
   <title>MOGEN Books | لوحة الإدارة</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -37,9 +35,7 @@
       color: #48a8ff;
     }
 
-    .logo span {
-      color: white;
-    }
+    .logo span { color: white; }
 
     main {
       width: min(1000px, 94%);
@@ -54,9 +50,7 @@
       margin-bottom: 20px;
     }
 
-    h1, h2 {
-      margin-top: 0;
-    }
+    h1, h2 { margin-top: 0; }
 
     p {
       color: #b9c7d9;
@@ -90,29 +84,12 @@
       cursor: not-allowed;
     }
 
-    .primary {
-      background: #1685ee;
-      color: white;
-    }
+    .primary { background: #1685ee; color: white; }
+    .approve { background: #168b58; color: white; }
+    .reject { background: #b83d4c; color: white; }
+    .secondary { background: #263b5b; color: white; }
 
-    .approve {
-      background: #168b58;
-      color: white;
-    }
-
-    .reject {
-      background: #b83d4c;
-      color: white;
-    }
-
-    .secondary {
-      background: #263b5b;
-      color: white;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     .request, .book-card {
       background: #0a1322;
@@ -156,20 +133,9 @@
       overflow-wrap: anywhere;
     }
 
-    .error {
-      background: #49232b;
-      color: #ffb8c0;
-    }
-
-    .success {
-      background: #123d30;
-      color: #a8f2d0;
-    }
-
-    .muted {
-      color: #93a5bd;
-      font-size: 13px;
-    }
+    .error { background: #49232b; color: #ffb8c0; }
+    .success { background: #123d30; color: #a8f2d0; }
+    .muted { color: #93a5bd; font-size: 13px; }
 
     .section-title {
       border-bottom: 1px solid #263b5b;
@@ -184,9 +150,7 @@
       margin: 10px 0;
     }
 
-    .book-info p {
-      margin: 7px 0;
-    }
+    .book-info p { margin: 7px 0; }
 
     footer {
       text-align: center;
@@ -195,17 +159,9 @@
     }
 
     @media (max-width: 600px) {
-      .panel {
-        padding: 17px;
-      }
-
-      header {
-        padding: 16px;
-      }
-
-      button {
-        max-width: 100%;
-      }
+      .panel { padding: 17px; }
+      header { padding: 16px; }
+      button { max-width: 100%; }
     }
   </style>
 </head>
@@ -223,27 +179,29 @@
 
   <section id="loginPanel" class="panel">
     <h1>لوحة الإدارة</h1>
-    <p>سجّل الدخول باستخدام حساب إدارة معتمد.</p>
+    <p>
+      أدخل بريد الإدارة المعتمد، وسنرسل لك رابط تسجيل دخول آمنًا.
+      لن تحتاج إلى كلمة مرور.
+    </p>
 
     <form id="loginForm">
       <input
         id="email"
         type="email"
         placeholder="البريد الإلكتروني"
+        autocomplete="email"
         required
       >
 
-      <input
-        id="password"
-        type="password"
-        placeholder="كلمة المرور"
-        required
-      >
-
-      <button class="primary" type="submit">
-        تسجيل الدخول
+      <button id="loginBtn" class="primary" type="submit">
+        إرسال رابط الدخول
       </button>
     </form>
+
+    <p class="muted">
+      إذا فتحت رابط الدخول من جهاز أو متصفح آخر، أدخل البريد نفسه
+      لإكمال تسجيل الدخول.
+    </p>
 
     <div id="loginMessage"></div>
   </section>
@@ -255,37 +213,25 @@
       <p id="adminEmail"></p>
     </div>
 
-    <!-- مراجعة المؤلفين -->
     <div class="panel">
-
       <h2 class="section-title">طلبات المؤلفين</h2>
-
       <p>راجع طلبات الانضمام إلى منصة MOGEN Books.</p>
-
       <button id="refreshBtn" class="primary">
         تحديث طلبات المؤلفين
       </button>
-
       <div id="requests"></div>
-
     </div>
 
-    <!-- مراجعة الكتب -->
     <div class="panel">
-
       <h2 class="section-title">مراجعة الكتب</h2>
-
       <p>
         راجع الكتب التي يرسلها المؤلفون، ثم قرر قبولها أو رفضها.
       </p>
-
       <button id="refreshBooksBtn" class="primary">
         تحديث قائمة الكتب
       </button>
-
       <div id="booksMessage"></div>
       <div id="booksContainer"></div>
-
     </div>
 
   </section>
@@ -305,7 +251,9 @@
 
   import {
     getAuth,
-    signInWithEmailAndPassword,
+    sendSignInLinkToEmail,
+    isSignInWithEmailLink,
+    signInWithEmailLink,
     onAuthStateChanged,
     signOut
   } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
@@ -336,6 +284,18 @@
     "OS5myrJciJNHGgBptQHFtsLZCKA2"
   ];
 
+  const ADMIN_EMAILS = [
+    "momenkhlilmomen@gmail.com",
+    "momenhhkh@gmail.com"
+  ];
+
+  const EMAIL_STORAGE_KEY = "mogenAdminEmailForSignIn";
+
+  const actionCodeSettings = {
+    url: "https://momenkhlilmomen-create.github.io/mogen-books/admin.html",
+    handleCodeInApp: true
+  };
+
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
@@ -348,6 +308,8 @@
   const booksContainer = document.getElementById("booksContainer");
   const booksMessage = document.getElementById("booksMessage");
   const logoutBtn = document.getElementById("logoutBtn");
+  const emailInput = document.getElementById("email");
+  const loginBtn = document.getElementById("loginBtn");
 
   function showMessage(element, message, type) {
     element.className = "message " + type;
@@ -370,25 +332,196 @@
     return !!user && ADMIN_UIDS.includes(user.uid);
   }
 
-  // تسجيل الدخول
+  function normalizeEmail(email) {
+    return String(email || "").trim().toLowerCase();
+  }
+
+  function isAllowedAdminEmail(email) {
+    return ADMIN_EMAILS.includes(normalizeEmail(email));
+  }
+
+  // تسجيل الدخول عبر رابط البريد الإلكتروني
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     clearMessage(loginMessage);
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    const email = normalizeEmail(emailInput.value);
 
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (error) {
+    if (!isAllowedAdminEmail(email)) {
       showMessage(
         loginMessage,
-        "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.",
+        "هذا البريد غير موجود ضمن عناوين الإدارة المعتمدة.",
         "error"
       );
+      return;
+    }
+
+    loginBtn.disabled = true;
+
+    try {
+
+      // إذا كان المستخدم قد فتح رابط الدخول بالفعل
+      if (isSignInWithEmailLink(auth, window.location.href)) {
+
+        showMessage(
+          loginMessage,
+          "جارٍ إكمال تسجيل الدخول...",
+          "success"
+        );
+
+        const result = await signInWithEmailLink(
+          auth,
+          email,
+          window.location.href
+        );
+
+        localStorage.removeItem(EMAIL_STORAGE_KEY);
+
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
+
+        if (!isAdmin(result.user)) {
+          await signOut(auth);
+
+          showMessage(
+            loginMessage,
+            "هذا الحساب غير مصرح له بدخول لوحة الإدارة.",
+            "error"
+          );
+        }
+
+        return;
+      }
+
+      // إرسال رابط الدخول
+      await sendSignInLinkToEmail(
+        auth,
+        email,
+        actionCodeSettings
+      );
+
+      localStorage.setItem(EMAIL_STORAGE_KEY, email);
+
+      showMessage(
+        loginMessage,
+        "تم إرسال رابط تسجيل الدخول إلى بريدك الإلكتروني. افتح الرسالة واضغط على الرابط لإكمال الدخول.",
+        "success"
+      );
+
+      loginBtn.textContent = "إعادة إرسال رابط الدخول";
+
+    } catch (error) {
+
+      console.error(error);
+
+      let message =
+        "تعذر تنفيذ العملية. تحقق من اتصال الإنترنت وحاول مرة أخرى.";
+
+      if (error.code === "auth/invalid-email") {
+        message = "صيغة البريد الإلكتروني غير صحيحة.";
+      } else if (error.code === "auth/unauthorized-continue-uri") {
+        message = "عنوان الموقع غير معتمد في إعدادات Firebase.";
+      } else if (error.code === "auth/operation-not-allowed") {
+        message = "تسجيل الدخول عبر رابط البريد غير مفعّل في Firebase.";
+      } else if (error.code === "auth/expired-action-code") {
+        message = "انتهت صلاحية الرابط. اطلب رابطاً جديداً.";
+      } else if (error.code === "auth/invalid-action-code") {
+        message = "الرابط غير صالح أو سبق استخدامه. اطلب رابطاً جديداً.";
+      } else if (error.code === "auth/missing-email") {
+        message = "أدخل البريد الإلكتروني الذي استلم رابط الدخول.";
+      }
+
+      showMessage(loginMessage, message, "error");
+
+    } finally {
+      loginBtn.disabled = false;
     }
   });
+
+  // معالجة رابط الدخول عند فتح الصفحة
+  async function processEmailLink() {
+
+    if (!isSignInWithEmailLink(auth, window.location.href)) {
+      return;
+    }
+
+    let email = "";
+
+    try {
+      email = normalizeEmail(
+        localStorage.getItem(EMAIL_STORAGE_KEY)
+      );
+    } catch (error) {
+      console.error(error);
+    }
+
+    if (email && isAllowedAdminEmail(email)) {
+
+      emailInput.value = email;
+
+      loginBtn.disabled = true;
+
+      showMessage(
+        loginMessage,
+        "تم التعرف على رابط الدخول. جارٍ تسجيل الدخول...",
+        "success"
+      );
+
+      try {
+
+        const result = await signInWithEmailLink(
+          auth,
+          email,
+          window.location.href
+        );
+
+        localStorage.removeItem(EMAIL_STORAGE_KEY);
+
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
+
+        if (!isAdmin(result.user)) {
+          await signOut(auth);
+
+          showMessage(
+            loginMessage,
+            "هذا الحساب غير مصرح له بدخول لوحة الإدارة.",
+            "error"
+          );
+        }
+
+      } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+          loginMessage,
+          "تعذر إكمال تسجيل الدخول. أدخل بريدك الإلكتروني في الخانة واضغط على زر إكمال الدخول.",
+          "error"
+        );
+
+      } finally {
+        loginBtn.disabled = false;
+      }
+
+    } else {
+
+      showMessage(
+        loginMessage,
+        "أدخل البريد الإلكتروني نفسه الذي استلم رابط الدخول، ثم اضغط على زر إكمال الدخول.",
+        "success"
+      );
+
+      loginBtn.textContent = "إكمال تسجيل الدخول";
+    }
+  }
 
   // التحقق من المدير
   onAuthStateChanged(auth, async (user) => {
@@ -402,6 +535,10 @@
 
     if (!isAdmin(user)) {
       await signOut(auth);
+
+      loginPanel.classList.remove("hidden");
+      adminPanel.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
 
       showMessage(
         loginMessage,
@@ -834,6 +971,9 @@
       otherBtn.disabled = false;
     }
   }
+
+  // تشغيل معالجة رابط البريد
+  processEmailLink();
 
 </script>
 
