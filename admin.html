@@ -42,7 +42,7 @@
     }
 
     main {
-      width: min(950px, 94%);
+      width: min(1000px, 94%);
       margin: 35px auto;
     }
 
@@ -61,6 +61,7 @@
     p {
       color: #b9c7d9;
       line-height: 1.8;
+      overflow-wrap: anywhere;
     }
 
     input {
@@ -113,7 +114,7 @@
       display: none !important;
     }
 
-    .request {
+    .request, .book-card {
       background: #0a1322;
       border: 1px solid #2b405f;
       border-radius: 12px;
@@ -121,9 +122,10 @@
       margin-top: 15px;
     }
 
-    .request h3 {
+    .request h3, .book-card h3 {
       margin-top: 0;
       color: #55b2ff;
+      overflow-wrap: anywhere;
     }
 
     .status {
@@ -133,6 +135,17 @@
       color: #ffd36a;
       border-radius: 20px;
       font-size: 13px;
+      margin: 5px 0;
+    }
+
+    .status.approved {
+      background: #123d30;
+      color: #a8f2d0;
+    }
+
+    .status.rejected {
+      background: #49232b;
+      color: #ffb8c0;
     }
 
     .message {
@@ -158,10 +171,41 @@
       font-size: 13px;
     }
 
+    .section-title {
+      border-bottom: 1px solid #263b5b;
+      padding-bottom: 12px;
+      margin-top: 25px;
+    }
+
+    .book-info {
+      background: #101a2b;
+      border-radius: 9px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .book-info p {
+      margin: 7px 0;
+    }
+
     footer {
       text-align: center;
       padding: 25px;
       color: #778ba6;
+    }
+
+    @media (max-width: 600px) {
+      .panel {
+        padding: 17px;
+      }
+
+      header {
+        padding: 16px;
+      }
+
+      button {
+        max-width: 100%;
+      }
     }
   </style>
 </head>
@@ -209,15 +253,39 @@
     <div class="panel">
       <h1>مرحباً بك في الإدارة</h1>
       <p id="adminEmail"></p>
+    </div>
 
-      <h2>طلبات المؤلفين</h2>
-      <p>راجع الطلبات واختر قبولها أو رفضها.</p>
+    <!-- مراجعة المؤلفين -->
+    <div class="panel">
+
+      <h2 class="section-title">طلبات المؤلفين</h2>
+
+      <p>راجع طلبات الانضمام إلى منصة MOGEN Books.</p>
 
       <button id="refreshBtn" class="primary">
-        تحديث الطلبات
+        تحديث طلبات المؤلفين
       </button>
 
       <div id="requests"></div>
+
+    </div>
+
+    <!-- مراجعة الكتب -->
+    <div class="panel">
+
+      <h2 class="section-title">مراجعة الكتب</h2>
+
+      <p>
+        راجع الكتب التي يرسلها المؤلفون، ثم قرر قبولها أو رفضها.
+      </p>
+
+      <button id="refreshBooksBtn" class="primary">
+        تحديث قائمة الكتب
+      </button>
+
+      <div id="booksMessage"></div>
+      <div id="booksContainer"></div>
+
     </div>
 
   </section>
@@ -250,11 +318,12 @@
     orderBy,
     doc,
     writeBatch,
+    updateDoc,
     serverTimestamp
   } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyDyx3HsOPRKHT0ZgyMim85NR8HfK8Y4NJY",
+    apiKey: "AIzaSyDyx3HsOPRKHT0ZgyMim85NR8H8fK8Y4NJY",
     authDomain: "mogen-books.firebaseapp.com",
     projectId: "mogen-books",
     storageBucket: "mogen-books.firebasestorage.app",
@@ -276,6 +345,8 @@
   const loginForm = document.getElementById("loginForm");
   const loginMessage = document.getElementById("loginMessage");
   const requestsContainer = document.getElementById("requests");
+  const booksContainer = document.getElementById("booksContainer");
+  const booksMessage = document.getElementById("booksMessage");
   const logoutBtn = document.getElementById("logoutBtn");
 
   function showMessage(element, message, type) {
@@ -288,6 +359,18 @@
     element.className = "";
   }
 
+  function createText(tag, className, content) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = content;
+    return element;
+  }
+
+  function isAdmin(user) {
+    return !!user && ADMIN_UIDS.includes(user.uid);
+  }
+
+  // تسجيل الدخول
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -307,6 +390,7 @@
     }
   });
 
+  // التحقق من المدير
   onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
@@ -316,7 +400,7 @@
       return;
     }
 
-    if (!ADMIN_UIDS.includes(user.uid)) {
+    if (!isAdmin(user)) {
       await signOut(auth);
 
       showMessage(
@@ -336,6 +420,7 @@
       "الحساب: " + user.email;
 
     await loadRequests();
+    await loadBooks();
   });
 
   logoutBtn.addEventListener("click", async () => {
@@ -345,6 +430,10 @@
   document.getElementById("refreshBtn")
     .addEventListener("click", loadRequests);
 
+  document.getElementById("refreshBooksBtn")
+    .addEventListener("click", loadBooks);
+
+  // تحميل طلبات المؤلفين
   async function loadRequests() {
 
     requestsContainer.textContent = "جارٍ تحميل الطلبات...";
@@ -372,34 +461,56 @@
         const card = document.createElement("div");
         card.className = "request";
 
-        const title = document.createElement("h3");
-        title.textContent = data.name || "مؤلف بدون اسم";
+        const title = createText(
+          "h3",
+          "",
+          data.name || "مؤلف بدون اسم"
+        );
 
-        const email = document.createElement("p");
-        email.textContent = "البريد: " + (data.email || "");
+        const email = createText(
+          "p",
+          "",
+          "البريد: " + (data.email || "")
+        );
 
-        const bio = document.createElement("p");
-        bio.textContent = "النبذة: " + (data.bio || "");
+        const bio = createText(
+          "p",
+          "",
+          "النبذة: " + (data.bio || "")
+        );
 
-        const status = document.createElement("span");
-        status.className = "status";
-        status.textContent =
+        const status = createText(
+          "span",
+          "status",
           data.status === "pending" ? "قيد المراجعة" :
           data.status === "approved" ? "مقبول" :
           data.status === "rejected" ? "مرفوض" :
-          data.status;
+          String(data.status || "")
+        );
+
+        if (data.status === "approved") {
+          status.classList.add("approved");
+        }
+
+        if (data.status === "rejected") {
+          status.classList.add("rejected");
+        }
 
         card.append(title, email, bio, status);
 
         if (data.status === "pending") {
 
-          const approveBtn = document.createElement("button");
-          approveBtn.className = "approve";
-          approveBtn.textContent = "قبول الطلب";
+          const approveBtn = createText(
+            "button",
+            "approve",
+            "قبول الطلب"
+          );
 
-          const rejectBtn = document.createElement("button");
-          rejectBtn.className = "reject";
-          rejectBtn.textContent = "رفض الطلب";
+          const rejectBtn = createText(
+            "button",
+            "reject",
+            "رفض الطلب"
+          );
 
           approveBtn.addEventListener("click", () => {
             reviewRequest(item.id, "approved", approveBtn, rejectBtn);
@@ -413,23 +524,23 @@
         }
 
         requestsContainer.appendChild(card);
-
       });
 
     } catch (error) {
 
+      console.error(error);
+
       requestsContainer.textContent =
         "تعذر تحميل الطلبات. تحقق من اتصال الإنترنت وصلاحيات Firestore.";
-
-      console.error(error);
     }
   }
 
+  // قبول أو رفض المؤلف
   async function reviewRequest(userId, decision, clickedBtn, otherBtn) {
 
     const user = auth.currentUser;
 
-    if (!user || !ADMIN_UIDS.includes(user.uid)) {
+    if (!isAdmin(user)) {
       alert("غير مصرح لك بتنفيذ هذا الإجراء.");
       return;
     }
@@ -462,11 +573,9 @@
       );
 
       if (decision === "approved") {
-
         batch.update(userRef, {
           role: "author"
         });
-
       }
 
       batch.update(applicationRef, {
@@ -490,7 +599,235 @@
       console.error(error);
 
       alert(
-        "تعذر تنفيذ القرار. تأكد من وجود مستند المستخدم وأن قواعد Firestore منشورة."
+        "تعذر تنفيذ القرار. تحقق من وجود مستند المستخدم وقواعد Firestore."
+      );
+
+      clickedBtn.disabled = false;
+      otherBtn.disabled = false;
+    }
+  }
+
+  // تحميل الكتب
+  async function loadBooks() {
+
+    booksContainer.textContent = "جارٍ تحميل الكتب...";
+    clearMessage(booksMessage);
+
+    if (!isAdmin(auth.currentUser)) {
+      booksContainer.textContent = "غير مصرح لك بعرض الكتب.";
+      return;
+    }
+
+    try {
+
+      const snapshot = await getDocs(
+        collection(db, "books")
+      );
+
+      booksContainer.replaceChildren();
+
+      if (snapshot.empty) {
+        booksContainer.textContent = "لا توجد كتب حتى الآن.";
+        return;
+      }
+
+      const books = snapshot.docs.map((item) => ({
+        id: item.id,
+        ...item.data()
+      }));
+
+      books.sort((a, b) => {
+        if (a.status === "pending" && b.status !== "pending") return -1;
+        if (a.status !== "pending" && b.status === "pending") return 1;
+
+        const aTime = a.createdAt?.toMillis?.() || 0;
+        const bTime = b.createdAt?.toMillis?.() || 0;
+
+        return bTime - aTime;
+      });
+
+      const pendingCount = books.filter(
+        book => book.status === "pending"
+      ).length;
+
+      showMessage(
+        booksMessage,
+        "إجمالي الكتب: " + books.length +
+        " | قيد المراجعة: " + pendingCount,
+        "success"
+      );
+
+      books.forEach((book) => {
+
+        const card = document.createElement("div");
+        card.className = "book-card";
+
+        const title = createText(
+          "h3",
+          "",
+          book.title || "كتاب بدون عنوان"
+        );
+
+        const info = document.createElement("div");
+        info.className = "book-info";
+
+        const author = createText(
+          "p",
+          "",
+          "المؤلف: " + (book.authorName || "غير معروف")
+        );
+
+        const email = createText(
+          "p",
+          "",
+          "بريد المؤلف: " + (book.authorEmail || "")
+        );
+
+        const category = createText(
+          "p",
+          "",
+          "التصنيف: " + (book.category || "غير محدد")
+        );
+
+        const price = createText(
+          "p",
+          "",
+          "السعر: " + (book.price ?? "غير محدد") + " $"
+        );
+
+        const description = createText(
+          "p",
+          "",
+          "الوصف: " + (book.description || "لا يوجد وصف")
+        );
+
+        const pdf = createText(
+          "p",
+          "muted",
+          book.pdfUploaded
+            ? "ملف PDF مسجل كأنه مرفوع."
+            : "لم يتم رفع ملف PDF."
+        );
+
+        const cover = createText(
+          "p",
+          "muted",
+          book.coverUploaded
+            ? "الغلاف مسجل كأنه مرفوع."
+            : "لم يتم رفع الغلاف."
+        );
+
+        info.append(
+          author,
+          email,
+          category,
+          price,
+          description,
+          cover,
+          pdf
+        );
+
+        const status = createText(
+          "span",
+          "status",
+          book.status === "pending" ? "قيد المراجعة" :
+          book.status === "approved" ? "مقبول" :
+          book.status === "rejected" ? "مرفوض" :
+          String(book.status || "غير محدد")
+        );
+
+        if (book.status === "approved") {
+          status.classList.add("approved");
+        }
+
+        if (book.status === "rejected") {
+          status.classList.add("rejected");
+        }
+
+        card.append(title, info, status);
+
+        if (book.status === "pending") {
+
+          const approveBtn = createText(
+            "button",
+            "approve",
+            "قبول الكتاب"
+          );
+
+          const rejectBtn = createText(
+            "button",
+            "reject",
+            "رفض الكتاب"
+          );
+
+          approveBtn.addEventListener("click", () => {
+            reviewBook(book.id, "approved", approveBtn, rejectBtn);
+          });
+
+          rejectBtn.addEventListener("click", () => {
+            reviewBook(book.id, "rejected", rejectBtn, approveBtn);
+          });
+
+          card.append(approveBtn, rejectBtn);
+        }
+
+        booksContainer.appendChild(card);
+      });
+
+    } catch (error) {
+
+      console.error(error);
+
+      booksContainer.textContent =
+        "تعذر تحميل الكتب. تحقق من قواعد Firestore واتصال الإنترنت.";
+    }
+  }
+
+  // قبول أو رفض الكتاب
+  async function reviewBook(bookId, decision, clickedBtn, otherBtn) {
+
+    const user = auth.currentUser;
+
+    if (!isAdmin(user)) {
+      alert("غير مصرح لك بتنفيذ هذا الإجراء.");
+      return;
+    }
+
+    const confirmed = confirm(
+      decision === "approved"
+        ? "هل تريد قبول هذا الكتاب؟"
+        : "هل تريد رفض هذا الكتاب؟"
+    );
+
+    if (!confirmed) return;
+
+    clickedBtn.disabled = true;
+    otherBtn.disabled = true;
+
+    try {
+
+      const bookRef = doc(db, "books", bookId);
+
+      await updateDoc(bookRef, {
+        status: decision,
+        reviewedAt: serverTimestamp(),
+        reviewedBy: user.uid
+      });
+
+      alert(
+        decision === "approved"
+          ? "تم قبول الكتاب بنجاح."
+          : "تم رفض الكتاب بنجاح."
+      );
+
+      await loadBooks();
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert(
+        "تعذر مراجعة الكتاب. تحقق من قواعد Firestore."
       );
 
       clickedBtn.disabled = false;
